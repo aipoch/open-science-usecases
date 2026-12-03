@@ -275,6 +275,11 @@
       "bytes": 4160,
       "sha256": "93b39c639b1fc229486c18990d1ae7af19d5fd09f9fe052126d54ae024c1a5e8",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=6ze5k7Q8FGY",
+      "file_name": "2,000 Natural Products: How Diverse Are They? | Open-Science Web Demo"
     }
   },
   {
@@ -393,6 +398,11 @@
       "bytes": 2846,
       "sha256": "0648e441123b17e4b4339be9f1437f02c35fa449ed80351315b143a25fc6afb5",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=PqZ6n6STv1E",
+      "file_name": "AI Explains Math: What Gets Lost? | Open-Science Web Demo"
     }
   },
   {
@@ -420,6 +430,11 @@
       "bytes": 2499,
       "sha256": "dc46fdc04f97f7c800a54aad7769aa2d7a6dcc31737cdf592d43ade014abdcb8",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=xIPjGYkF-zs",
+      "file_name": "AI Math Citations: Do They Check Out? | Open-Science Web Demo"
     }
   },
   {
@@ -447,6 +462,11 @@
       "bytes": 3180,
       "sha256": "e10a3fe278de723873fb5d3c0d27c0eb6539bee9c8f244cf716ac6140656b0b2",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=vw4krNDINGA",
+      "file_name": "AI Math Counterexample: Does Exact Arithmetic Agree? | Open-Science Web Demo"
     }
   },
   {
@@ -474,6 +494,11 @@
       "bytes": 8612,
       "sha256": "321d7977df209e21bf2e4794d0109d0a50bdb2cd3cf68b9556666c03a5241b6c",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=FZ_SXXntWOg",
+      "file_name": "AI Math Papers: Can You Check the Proofs? | Open-Science Web Demo"
     }
   },
   {
@@ -749,6 +774,11 @@
       "bytes": 3390,
       "sha256": "cfa58feea6f28255bdc2597318e206d4ebc7cca4721bc2b04e8b8475c24cd21a",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=itvnuEDcUf4",
+      "file_name": "10,000 AI Papers: Which Topics Grow Six Months Later? | Open-Science Web Demo"
     }
   },
   {
@@ -830,6 +860,11 @@
       "bytes": 2398,
       "sha256": "4c5d5d1ffdfcaca27406f1489dabb54e6986faf3ae570c9882409663e86e3305",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=7YvrvwvxjR4",
+      "file_name": "Can a Layout Change Make AI Miss Parts of Your Resume? | Open-Science Web Demo"
     }
   },
   {
@@ -857,6 +892,11 @@
       "bytes": 1602,
       "sha256": "a981ccced4e70aa7bb055f8f08ee4c1b99f4ea8ac312ec228d279ed1c7fcf824",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=kczGHPmrOEc",
+      "file_name": "Can a Simple Algorithm Beat AI at Wordle? | Open-Science Web Demo"
     }
   },
   {
@@ -884,6 +924,11 @@
       "bytes": 3288,
       "sha256": "2db9eb45d0cfaaabfaa8cd6d9658f1d5b7a8a2e115d1f0d6f53f1dff4b56b160",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=mDGm1X-kc4Y",
+      "file_name": "Can AI Bluff and Detect Bluffs in Poker? | Open-Science Web Demo"
     }
   },
   {
@@ -911,6 +956,11 @@
       "bytes": 3349,
       "sha256": "64785e4379b978849ed061dfef315633d791f3a055b2047fff977801206471af",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=myoYqM5UrBo",
+      "file_name": "Can AI Extract Final Action Items, Owners, and Deadlines? | Open-Science Web Demo"
     }
   },
   {
@@ -938,6 +988,11 @@
       "bytes": 2590,
       "sha256": "eda2ac5c2c9016ab17234c7f61f2061789a534aaaa1cdbaab83136e40115f516",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=c4nzU6cZfss",
+      "file_name": "Can AI Find Five Hidden Planet-Like Signals? | Open-Science Web Demo"
     }
   },
   {
@@ -965,6 +1020,11 @@
       "bytes": 2608,
       "sha256": "55228115c1071af6d68f862e94ea840de181e8379fac1734d9816f3d78983345",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=Dkd1iEbI1AA",
+      "file_name": "Can AI Find the Cheapest Checkout with 100 Discount Rules? | Open-Science Web Demo"
     }
   },
   {
