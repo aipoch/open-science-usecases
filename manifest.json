@@ -4189,5 +4189,36 @@
       "file_path": "https://www.youtube.com/watch?v=1YUIW62B2Ac",
       "file_name": "Claude-Assisted Riemann Proof: From 17 Million Lines to 76,000 | Open-Science Web Demo"
     }
+  },
+  {
+    "title": "Invariant Subspace Problem — Independent Proof Verification",
+    "name": "invariant-subspace-laboratory",
+    "catalog": "3D Lab",
+    "catalog_name": "3-d-lab",
+    "cover": {
+      "file_name": "gallery-cover.png",
+      "path": "3D Lab/Invariant Subspace Laboratory/gallery-cover.png",
+      "bytes": 3615806,
+      "sha256": "bf75e9e889cd4ada805e1be91d77b8d70c8006c619abd3f4882e383f3ead59cf",
+      "release_url": ""
+    },
+    "case": {
+      "file_name": "Invariant-Subspace-Problem-—-Independent-Proof-Verification.science",
+      "path": "3D Lab/Invariant Subspace Laboratory/Invariant-Subspace-Problem-—-Independent-Proof-Verification.science",
+      "bytes": 25103706,
+      "sha256": "0458dfbf24bece04412ef52a9bd02ca21e7abb88804450c3793d8cd054118827",
+      "release_url": ""
+    },
+    "introduction": {
+      "file_name": "Invariant Subspace Laboratory.md",
+      "path": "3D Lab/Invariant Subspace Laboratory/Invariant Subspace Laboratory.md",
+      "bytes": 313,
+      "sha256": "0f6f4c003164603cf922d437aefc03f2fb3abc362c86b044917ed68293f95f11",
+      "release_url": ""
+    },
+    "experience": {
+      "path": "3D Lab/Invariant Subspace Laboratory/experience",
+      "revision": "b9e5055d59a3351c773f38800d1602ae24a94d5e"
+    }
   }
 ]

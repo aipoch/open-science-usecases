@@ -1,0 +1,109 @@
+{
+  "entry": {
+    "file_name": "index.html",
+    "path": "3D Lab/Invariant Subspace Laboratory/experience/index.html",
+    "bytes": 7160,
+    "sha256": "c173dfd7a08d42af64e4cab57c9ad721342235ead492760d4d5e7a60b9b0c5bf",
+    "release_url": ""
+  },
+  "prompt": {
+    "file_name": "prompt.txt",
+    "path": "3D Lab/Invariant Subspace Laboratory/experience/prompt.txt",
+    "bytes": 1087,
+    "sha256": "e80897d532a3422e8cb1488c34eb72f46ffef89907828506e1b88cd8f535feb4",
+    "release_url": ""
+  },
+  "assets": [
+    {
+      "file_name": "construction.svg",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/construction.svg",
+      "bytes": 1528,
+      "sha256": "edf18f56a415b2c49f9e475fe9e770fba47729c6e6cab6c1fd35e35a453ba519",
+      "release_url": ""
+    },
+    {
+      "file_name": "experience.css",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/experience.css",
+      "bytes": 5155,
+      "sha256": "c7ad8266f77dfd45451427d6379abe6638f0b48e07e6b557834a9922275ad7cf",
+      "release_url": ""
+    },
+    {
+      "file_name": "experience.js",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/experience.js",
+      "bytes": 5017,
+      "sha256": "f96279dcc3dd5cd336a9076a7250a59f8b058ef4850839ddb9715ba430911c2e",
+      "release_url": ""
+    },
+    {
+      "file_name": "hall.jpg",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/hall.jpg",
+      "bytes": 217678,
+      "sha256": "df2ee032077ff770d8c85fc2d82a9bc0c44ca31adeb7b6390ae368ffcc130cbd",
+      "release_url": ""
+    },
+    {
+      "file_name": "lab-shell.css",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/lab-shell.css",
+      "bytes": 2759,
+      "sha256": "edadcc3be6e0abad3c5abf0ceb78a30348414d6b3d2c9020710a6b26a9160730",
+      "release_url": ""
+    },
+    {
+      "file_name": "lab-shell.js",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/lab-shell.js",
+      "bytes": 4856,
+      "sha256": "98282b08a50a57b5ccf71ff8d16556186ddedd264186a203d0027b7ae1b97e44",
+      "release_url": ""
+    },
+    {
+      "file_name": "matrix.png",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/matrix.png",
+      "bytes": 27479,
+      "sha256": "1c5213aecd4550dfd1d3c0192217ae144e0e5b6b24e27243cbc135e42718b8e4",
+      "release_url": ""
+    },
+    {
+      "file_name": "open-science-mark.svg",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/open-science-mark.svg",
+      "bytes": 17570,
+      "sha256": "6555fb0d154820819745503d69d5b89996caffe5da51413938325f110da48de8",
+      "release_url": ""
+    },
+    {
+      "file_name": "project-dialog.css",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/project-dialog.css",
+      "bytes": 700,
+      "sha256": "c19c5933dd83750c7797bcdfffe869468ae37fd3d96d93bc7a0734f81924c191",
+      "release_url": ""
+    },
+    {
+      "file_name": "project-dialog.js",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/project-dialog.js",
+      "bytes": 4872,
+      "sha256": "48c8ed7ee12169d01f0fe0213a652d61315006b13171fecb4021bcd74a5fb8c3",
+      "release_url": ""
+    },
+    {
+      "file_name": "room.html",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/room.html",
+      "bytes": 12352538,
+      "sha256": "1bc3f65cdd98563c70043896f9495175b771f0be9fb3589e2c1601dd355478b6",
+      "release_url": ""
+    },
+    {
+      "file_name": "trace.png",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/trace.png",
+      "bytes": 36730,
+      "sha256": "d0592aa7df20b981b7b70a8cc5445362107e0d4f62f65328472b5ef1b6fea06f",
+      "release_url": ""
+    }
+  ],
+  "screenshot": {
+    "file_name": "cover.png",
+    "path": "3D Lab/Invariant Subspace Laboratory/experience/cover.png",
+    "bytes": 950477,
+    "sha256": "1f18a54de9b8691a39eb8f1b3b382e1aefdb10c64261fa50595a6cc521403e8a",
+    "release_url": ""
+  }
+}

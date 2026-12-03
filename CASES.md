@@ -1,12 +1,13 @@
 # Case index
 
-147 classified cases. One additional existing unclassified case is declared in manifest.json. Introductions describe the archived studies; resource paths, sizes, and SHA-256 values are declared in manifest.json.
+148 classified cases. One additional existing unclassified case is declared in manifest.json. Introductions describe the archived studies; resource paths, sizes, and SHA-256 values are declared in manifest.json.
 
-## 3D Lab (5)
+## 3D Lab (6)
 
 | Case | Creator | Introduction |
 |---|---|---|
 | Independent Reproduction of AI-Assisted Black Hole Physics Discoveries | — | [Read](3D%20Lab/Black%20Hole%20Observatory/Black%20Hole%20Observatory.md) |
+| Invariant Subspace Problem — Independent Proof Verification | — | [Read](3D%20Lab/Invariant%20Subspace%20Laboratory/Invariant%20Subspace%20Laboratory.md) |
 | PTP1B Allosteric Discovery — AI Research Reproduction & 3D Molecular Laboratory | — | [Read](3D%20Lab/PTP1B%20Molecular%20Laboratory/PTP1B%20Molecular%20Laboratory.md) |
 | Pelican Coastal Experience | — | [Read](3D%20Lab/Pelican%20Bicycle%20Studio/Pelican%20Bicycle%20Studio.md) |
 | Revalidating Mendel's Laws of Inheritance | — | [Read](3D%20Lab/Mendel%20Laboratory/Mendel%20Laboratory.md) |
