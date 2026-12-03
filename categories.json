@@ -747,6 +747,11 @@
       "title": "Claude-Assisted Riemann Proof: From 17 Million Lines to 76,000",
       "name": "claude-assisted-riemann-proof-from-17-million-lines-to-76-000",
       "category": "Curiosity Lab"
+    },
+    {
+      "title": "Invariant Subspace Problem — Independent Proof Verification",
+      "name": "invariant-subspace-laboratory",
+      "category": "3D Lab"
     }
   ]
 }

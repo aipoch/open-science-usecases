@@ -1,0 +1,1 @@
+Explore six stations in the Operator Assembly Hall, from a plane-preserving rotation to the first operator tower stage. Compare finite measurements with the separately recorded local Lean build. The project retains the original Open-Science conversation, notebook runs, manuscript, figures and verification logs.
