@@ -46,6 +46,10 @@ Each case has its own folder within one of the three category directories:
 
 The latest seven case folders are named after their poster titles. Earlier cases retain their existing names. Some titles contain question marks or Unicode punctuation; adapt local filenames if your operating system requires it.
 
+## Adding a case to the gallery
+
+The gallery reads the root `manifest.json` from top to bottom. Insert a new case at the beginning of the array (index 0). When publishing several cases together, place the whole batch at the beginning in the order readers should see it. When updating a published case, keep its current position. See [the contributor instructions](AGENTS.md) for the required fields and checks.
+
 ## How to use
 
 1. Open the [case index](CASES.md) and choose a topic.
