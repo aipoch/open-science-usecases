@@ -752,6 +752,11 @@
       "title": "Invariant Subspace Problem — Independent Proof Verification",
       "name": "invariant-subspace-laboratory",
       "category": "3D Lab"
+    },
+    {
+      "title": "MiniMax M4: Claims, Evidence, and the Compute-Constraint Frontier",
+      "name": "minimax-m4-claims-evidence-and-the-compute-constraint-frontier",
+      "category": "AI Research"
     }
   ]
 }
