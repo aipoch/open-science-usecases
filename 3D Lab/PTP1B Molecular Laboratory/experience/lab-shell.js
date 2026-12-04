@@ -3,17 +3,25 @@ const labScene = (() => {
   let entered = false
   let ready = false
   let displayed = false
+  let openGuide
+  let codeAvailable = false
   let retryTimer
 
   function revealScene() {
     if (!entered || !ready || !displayed) return
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.getElementById('lab-construction').hidden = true
+      if (!openGuide) return
       clearTimeout(retryTimer)
+      for (const button of document.querySelectorAll('[data-lab-actions] > button')) button.disabled = false
+      openGuide()
+      openGuide = undefined
     }))
   }
 
-  function begin() {
+  function begin(showGuide) {
+    if (entered) return
+    openGuide = showGuide
     entered = true
     const screen = document.getElementById('lab-construction')
     screen.hidden = false
@@ -32,7 +40,7 @@ const labScene = (() => {
     revealScene()
   }
 
-  async function prepareIntroduction(video, buttons) {
+  async function prepareIntroduction(video) {
     const source = new URL(video.dataset.src, location.href)
     const key = new URL('/__lab-media/' + video.dataset.sha256, location.origin)
     const expectedSize = Number(video.dataset.bytes)
@@ -52,6 +60,9 @@ const labScene = (() => {
       await cache?.put(key, new Response(recording)).catch(() => undefined)
     }
     video.src = URL.createObjectURL(recording)
+  }
+
+  function enableWatch(buttons) {
     for (const button of buttons) {
       button.disabled = false
       button.dataset.labWatch = 'ready'
@@ -62,12 +73,17 @@ const labScene = (() => {
   function loadIntroduction() {
     const video = document.querySelector('video[data-src]')
     const buttons = [...document.querySelectorAll('[data-lab-watch]')]
-    const load = () => {
+    const load = async () => {
       for (const button of buttons) {
         button.textContent = 'Loading resources'
         button.disabled = true
       }
-      prepareIntroduction(video, buttons).catch(() => {
+      if (!video.dataset.payload) {
+        const response = await fetch('introduction.html', { method: 'HEAD' }).catch(() => null)
+        codeAvailable = Boolean(response?.ok && response.headers.get('Content-Type')?.includes('text/html'))
+      }
+      if (codeAvailable) return enableWatch(buttons)
+      prepareIntroduction(video).then(() => enableWatch(buttons)).catch(() => {
         for (const button of buttons) {
           button.textContent = 'Retry loading introduction'
           button.disabled = false
@@ -108,5 +124,36 @@ const labScene = (() => {
     alignPanel()
   })
 
-  return { begin, markReady }
+  function watchCode(enter) {
+    if (!codeAvailable) return false
+    const dialog = document.createElement('dialog')
+    dialog.className = 'lab-introduction'
+    dialog.setAttribute('aria-label', 'Laboratory introduction')
+    const frame = document.createElement('iframe')
+    frame.title = 'Laboratory introduction'
+    frame.allow = 'autoplay; fullscreen'
+    frame.src = 'introduction.html'
+    const skip = document.createElement('button')
+    skip.textContent = 'Enter scene ↗'
+    function finish() {
+      window.removeEventListener('message', onMessage)
+      dialog.close()
+      dialog.remove()
+      enter()
+    }
+    function onMessage(event) {
+      if (event.source === frame.contentWindow && event.origin === location.origin &&
+          event.data?.type === 'open-science:introduction-ended') finish()
+    }
+    skip.onclick = finish
+    dialog.oncancel = event => { event.preventDefault(); finish() }
+    window.addEventListener('message', onMessage)
+    dialog.append(frame, skip)
+    document.body.append(dialog)
+    dialog.showModal()
+    skip.focus()
+    return true
+  }
+
+  return { begin, markReady, watchCode }
 })()

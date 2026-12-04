@@ -2,8 +2,8 @@
   "entry": {
     "file_name": "index.html",
     "path": "3D Lab/Mendel Laboratory/experience/index.html",
-    "bytes": 1406242,
-    "sha256": "5a26ce36a10ef0624e98b669c9da6f13e3ce385f0c4b49e1f3de172520e29e2f",
+    "bytes": 1406334,
+    "sha256": "e91ad9a22d881b0c7a015a38564f47713b86046bb57338a31756af509b55ec9f",
     "release_url": ""
   },
   "prompt": {
@@ -38,15 +38,36 @@
     {
       "file_name": "lab-shell.css",
       "path": "3D Lab/Mendel Laboratory/experience/lab-shell.css",
-      "bytes": 2759,
-      "sha256": "edadcc3be6e0abad3c5abf0ceb78a30348414d6b3d2c9020710a6b26a9160730",
+      "bytes": 3353,
+      "sha256": "620dd081005000f1cd5f73713f322265509104f3e9552e549bbe6daf30ccb376",
       "release_url": ""
     },
     {
       "file_name": "lab-shell.js",
       "path": "3D Lab/Mendel Laboratory/experience/lab-shell.js",
-      "bytes": 4358,
-      "sha256": "c5df1c16a8323075e1deb0cf57f1fefaf409d8f6c8350a8d95229609cae7d766",
+      "bytes": 6117,
+      "sha256": "585817bebd06ffa7c35ddc6a57c585fa24f6818e8e5e5670a0c866c4ffb500fd",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.mp4",
+      "path": "3D Lab/Mendel Laboratory/experience/introduction.mp4",
+      "bytes": 37846259,
+      "sha256": "ea21caf70d0495c46741554e695fb6322ca3e37d39c1524eba19d8a372ffe6a2",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.html",
+      "path": "3D Lab/Mendel Laboratory/experience/introduction.html",
+      "bytes": 7791491,
+      "sha256": "196811526cd47f68a5283aa8c9cdd7794110751e649d8966cb77fa2ef01ba955",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction-preview.mp4",
+      "path": "3D Lab/Mendel Laboratory/experience/introduction-preview.mp4",
+      "bytes": 2977495,
+      "sha256": "b4fe6cf9965a44f2b838c26d85b099e8d934c92e2ec47914a107dc5f1a3d4404",
       "release_url": ""
     }
   ],

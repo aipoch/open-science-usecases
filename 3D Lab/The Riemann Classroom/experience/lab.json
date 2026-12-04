@@ -2,8 +2,8 @@
   "entry": {
     "file_name": "index.html",
     "path": "3D Lab/The Riemann Classroom/experience/index.html",
-    "bytes": 1637919,
-    "sha256": "2fe47246a7d24b51b705919c9b121343b8a1e095d3360b9ba21d51866768f636",
+    "bytes": 1637652,
+    "sha256": "03bbcca8abf010ecd92a9bf10999712998e1d877a289e8a9f34edd02a7a3cdbb",
     "release_url": ""
   },
   "prompt": {
@@ -17,8 +17,8 @@
     {
       "file_name": "room.html",
       "path": "3D Lab/The Riemann Classroom/experience/room.html",
-      "bytes": 5527210,
-      "sha256": "f2559e94fe55584705099e75692d0b24697c661ff30ed45fc78aa878fb443477",
+      "bytes": 5527292,
+      "sha256": "45e0fc3cba80b4a1738701f78eadfd6ec0dd949cde51afb386e8af2a3e706f5a",
       "release_url": ""
     },
     {
@@ -38,15 +38,22 @@
     {
       "file_name": "lab-shell.css",
       "path": "3D Lab/The Riemann Classroom/experience/lab-shell.css",
-      "bytes": 2759,
-      "sha256": "edadcc3be6e0abad3c5abf0ceb78a30348414d6b3d2c9020710a6b26a9160730",
+      "bytes": 3353,
+      "sha256": "620dd081005000f1cd5f73713f322265509104f3e9552e549bbe6daf30ccb376",
       "release_url": ""
     },
     {
       "file_name": "lab-shell.js",
       "path": "3D Lab/The Riemann Classroom/experience/lab-shell.js",
-      "bytes": 4358,
-      "sha256": "c5df1c16a8323075e1deb0cf57f1fefaf409d8f6c8350a8d95229609cae7d766",
+      "bytes": 6117,
+      "sha256": "585817bebd06ffa7c35ddc6a57c585fa24f6818e8e5e5670a0c866c4ffb500fd",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.mp4",
+      "path": "3D Lab/The Riemann Classroom/experience/introduction.mp4",
+      "bytes": 16154845,
+      "sha256": "691ec8b23dca7e594ac75efa407f41bfe46cd3b3efbdc1cd5eb9cea6ec1f3217",
       "release_url": ""
     }
   ],

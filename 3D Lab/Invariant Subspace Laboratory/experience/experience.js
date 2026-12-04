@@ -1,7 +1,7 @@
 (() => {
 const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], m=JSON.parse(q('#meta').textContent);
 const room=q('#room'), cover=q('#cover'), work=q('#workspace'), movie=q('video'), cinema=q('#cinema'), panel=q('aside'), caption=q('#cap'), seek=q('#seek');
-let started=false, captions=false, scrubbing=false, resume=false, ready=false, originator, pendingStation=null;
+let started=false, captions=true, scrubbing=false, resume=false, ready=false, originator, pendingStation=null;
 const header=work.querySelector('header');
 new ResizeObserver(()=>{work.style.setProperty('--guide-top',(header.offsetHeight+8)+'px')}).observe(header);
 function showPanel(on){panel.hidden=!on;q('#inside').setAttribute('aria-expanded',String(on))}
@@ -28,15 +28,17 @@ room.onload=()=>{const doc=room.contentDocument,stage=doc?.querySelector('#stage
 async function enter(){
  movie.pause();cinema.hidden=cover.hidden=true;work.hidden=false;work.classList.remove('film-active');
  scrubbing=false;resume=false;
- if(!started){started=true;labScene.begin();showPanel(innerWidth>1100);if(m.offline)room.srcdoc=await (await labPayload.blob('room')).text();else room.src='room.html'}
+ if(!started){started=true;labScene.begin(() => showPanel(true));if(m.offline)room.srcdoc=await (await labPayload.blob('room')).text();else room.src='room.html'}
  else (originator?.isConnected && originator.closest('#workspace') ? originator : q('#inside')).focus();
 }
 all('[data-enter]').forEach(b=>b.onclick=enter);
 all('[data-watch]').forEach(button=>button.onclick=()=>{
  if(button.dataset.labWatch!=='ready')return;
  originator=button;
+ if(labScene.watchCode(enter))return;
  if(!work.hidden)work.classList.add('film-active');
  cover.hidden=true;cinema.hidden=false;movie.muted=false;
+ captions=true;q('#cc').setAttribute('aria-pressed','true');
  movie.currentTime=0;sync();q('#play').focus();
  movie.play().catch(sync);
 });

@@ -4382,7 +4382,8 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape' && currentPanel
     renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, powerPreference: 'high-performance' });
   } catch (e) {
     document.getElementById('nogl').style.display = 'block'; hud.start.querySelector('button').textContent = 'Open the research stations'; window.__lab = { openPanel, closePanel, ready: false, error: String(e) };
-    hud.start.querySelector('button').addEventListener('click', () => { hud.start.style.display = 'none'; }); return;
+    hud.start.querySelector('button').addEventListener('click', () => { hud.start.style.display = 'none'; });
+    parent.postMessage({type:'ptp1b-scene-ready'}, location.origin); return;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -4553,7 +4554,7 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape' && currentPanel
     });
     window.__lab.ready = true; window.__lab.stations = stations.map(s => s.id);
     applyHash();
-  }, err => { console.error(err); document.getElementById('nogl').textContent = 'The laboratory model failed to load: ' + err; document.getElementById('nogl').style.display = 'block'; });
+  }, err => { console.error(err); document.getElementById('nogl').textContent = 'The laboratory model failed to load: ' + err; document.getElementById('nogl').style.display = 'block'; parent.postMessage({type:'ptp1b-scene-ready'}, location.origin); });
 
   // ---------------------------------------------------------------- movement, collision, interaction
   function blocked(x, z) {
@@ -4601,10 +4602,15 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape' && currentPanel
   }
   function resize() { const w = window.innerWidth, hh = window.innerHeight; renderer.setSize(w, hh, false); camera.aspect = w / hh; camera.updateProjectionMatrix(); if (parkedAt) teleport(parkedAt); }
   window.addEventListener('resize', resize); resize();
+  let reportedReady = false;
   function loop() {
     requestAnimationFrame(loop); const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     if (currentPanel || window.campaignPaused || document.hidden) return;
     update(dt); sceneryProbe(t); renderer.render(scene, camera); frames++;
+    if (!reportedReady && window.__lab.ready) {
+      reportedReady = true;
+      parent.postMessage({type:'ptp1b-scene-ready'}, location.origin);
+    }
     if (t - lastStat > 0.5) { const i = renderer.info.render; hud.stats.textContent = `${Math.round(frames / (t - lastStat))} fps · ${i.calls} draw calls · ${(i.triangles / 1000).toFixed(0)}k triangles · exposure ${renderer.toneMappingExposure.toFixed(2)}`; frames = 0; lastStat = t; }
   }
   const canvas = renderer.domElement;
