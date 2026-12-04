@@ -106,7 +106,7 @@ button,select,input{font:inherit}button{color:inherit;border:1px solid var(--lin
       </svg><span>Building scene...</span><button type="button" hidden>Reload scene</button></div>
 <main id="app" inert><canvas id="view" tabindex="0" aria-label="Interactive orbital scene. Drag to look, use W A S D to fly, or choose a research station."></canvas><div id="shading" aria-hidden="true"></div>
 <header id="topbar"><button id="identity" aria-label="Return to observatory overview" title="Return to overview"><i class="orbit-mark" aria-hidden="true"></i><span>Orbital <b>Atlas</b></span></button>
-<div id="tools"><span class="view-mode"><i></i><span id="mode-badge">3D</span></span><button id="btn-map" title="Toggle orbital map (M)">2D map</button><button id="motion" aria-label="Pause ambient motion" title="Pause ambient motion">Ⅱ</button><button id="btn-help" title="Flight controls (H)" aria-label="Flight controls">?</button><div id="bh-actions"><button id="bh-import" data-lab-import>Import &amp; make it yours <span aria-hidden="true">↗</span></button><button id="bh-inside" aria-controls="bh-guide" aria-expanded="false">Inside Open-Science</button></div></div></header>
+<div id="tools"><span class="view-mode"><i></i><span id="mode-badge">3D</span></span><button id="btn-map" title="Toggle orbital map (M)">2D map</button><button id="motion" aria-label="Pause ambient motion" title="Pause ambient motion">Ⅱ</button><button id="btn-help" title="Flight controls (H)" aria-label="Flight controls">?</button><div id="bh-actions"><button id="bh-import" disabled data-lab-import>Import &amp; make it yours <span aria-hidden="true">↗</span></button><button id="bh-inside" aria-controls="bh-guide" disabled aria-expanded="false">Inside Open-Science</button></div></div></header>
 <section id="intro"><div class="eyebrow"><i></i> Theoretical physics</div><h1>Black hole<br><em>observatory.</em></h1><p>Explore the modular bootstrap and the Hawking–Page transition across six research stations.</p><button id="enter">Read the source papers <span aria-hidden="true">↗</span></button><button id="bh-replay" disabled data-lab-watch>Loading resources</button></section>
 <div id="target-label" aria-hidden="true"><i></i><span>Accretion disk</span></div>
 <div id="headline" aria-label="Selected research results"></div>
@@ -1217,13 +1217,14 @@ function suspend(active){window.__campaignSuspend=projectOpen||active;lab.inert=
     if(cinema.hidden)savedFocus=document.activeElement;
     cinema.hidden=false;cover.hidden=true;player.hidden=false;suspend(true);
 
+    if(labScene.watchCode(enter))return;
     film.currentTime=0;film.muted=false;get('bh-film-status').textContent='';
     film.play().catch(()=>{get('bh-film-status').textContent='Press Play to start the introduction, or enter the observatory.';});
     get('bh-play').focus();
   }
-  function enter(){labScene.begin();
+  function enter(){labScene.begin(() => setGuide(true));
     film.pause();cinema.hidden=true;suspend(false);
-    if(!entered){entered=true;setGuide(matchMedia('(min-width:901px) and (min-height:560px)').matches);get('bh-inside').focus({preventScroll:true});}
+    if(!entered){entered=true;get('bh-inside').focus({preventScroll:true});}
     else if(savedFocus?.isConnected)savedFocus.focus({preventScroll:true});
     if(!reduced.matches)lab.animate([{opacity:.35},{opacity:1}],{duration:260});
   }

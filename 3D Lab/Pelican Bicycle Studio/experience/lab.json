@@ -2,8 +2,8 @@
   "entry": {
     "file_name": "index.html",
     "path": "3D Lab/Pelican Bicycle Studio/experience/index.html",
-    "bytes": 942342,
-    "sha256": "be2d6a7feaae0c059b636cab84c0af7af8bf88f7bea621e82b5df5bce190a661",
+    "bytes": 942404,
+    "sha256": "89a19fdd61a9129474c4989aeb5e14d6b466e8a575e6bedbc0f485b6465ccb06",
     "release_url": ""
   },
   "prompt": {
@@ -234,15 +234,36 @@
     {
       "file_name": "lab-shell.css",
       "path": "3D Lab/Pelican Bicycle Studio/experience/lab-shell.css",
-      "bytes": 2759,
-      "sha256": "edadcc3be6e0abad3c5abf0ceb78a30348414d6b3d2c9020710a6b26a9160730",
+      "bytes": 3353,
+      "sha256": "620dd081005000f1cd5f73713f322265509104f3e9552e549bbe6daf30ccb376",
       "release_url": ""
     },
     {
       "file_name": "lab-shell.js",
       "path": "3D Lab/Pelican Bicycle Studio/experience/lab-shell.js",
-      "bytes": 4358,
-      "sha256": "c5df1c16a8323075e1deb0cf57f1fefaf409d8f6c8350a8d95229609cae7d766",
+      "bytes": 6117,
+      "sha256": "585817bebd06ffa7c35ddc6a57c585fa24f6818e8e5e5670a0c866c4ffb500fd",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.mp4",
+      "path": "3D Lab/Pelican Bicycle Studio/experience/introduction.mp4",
+      "bytes": 36781930,
+      "sha256": "10964602c85588729f80d055569cd4de9e0c240ed859240cc052d4bb724983af",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.html",
+      "path": "3D Lab/Pelican Bicycle Studio/experience/introduction.html",
+      "bytes": 2504981,
+      "sha256": "b7a8a68886b92fc3af35fec719609ab0d113f316a38eb6f2fd7bf6da54e0b720",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction-preview.mp4",
+      "path": "3D Lab/Pelican Bicycle Studio/experience/introduction-preview.mp4",
+      "bytes": 3343499,
+      "sha256": "66454755b17ab2e0089b6df0d22056ff9094250681a81690d155e22c6cd3861c",
       "release_url": ""
     }
   ],

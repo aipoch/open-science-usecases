@@ -2,8 +2,8 @@
   "entry": {
     "file_name": "index.html",
     "path": "3D Lab/PTP1B Molecular Laboratory/experience/index.html",
-    "bytes": 829060,
-    "sha256": "60108577f6114d5f85921abaf73502fe3396ac854b61500df56d63d4279931a1",
+    "bytes": 829252,
+    "sha256": "0fe8ccc3e032e0ab98365951199ccff568e8c8a88a3f269cc6cc7a7964780072",
     "release_url": ""
   },
   "prompt": {
@@ -17,8 +17,8 @@
     {
       "file_name": "room.html",
       "path": "3D Lab/PTP1B Molecular Laboratory/experience/room.html",
-      "bytes": 7161500,
-      "sha256": "f2c15c734101676c37e648decacd4e3d3e163c3fbea90f19e813dd2db315ed99",
+      "bytes": 7161816,
+      "sha256": "806c4f790feaae50653dc50e5feb05be963b51072101b6ea9d00c8411adb1411",
       "release_url": ""
     },
     {
@@ -38,15 +38,36 @@
     {
       "file_name": "lab-shell.css",
       "path": "3D Lab/PTP1B Molecular Laboratory/experience/lab-shell.css",
-      "bytes": 2759,
-      "sha256": "edadcc3be6e0abad3c5abf0ceb78a30348414d6b3d2c9020710a6b26a9160730",
+      "bytes": 3353,
+      "sha256": "620dd081005000f1cd5f73713f322265509104f3e9552e549bbe6daf30ccb376",
       "release_url": ""
     },
     {
       "file_name": "lab-shell.js",
       "path": "3D Lab/PTP1B Molecular Laboratory/experience/lab-shell.js",
-      "bytes": 4358,
-      "sha256": "c5df1c16a8323075e1deb0cf57f1fefaf409d8f6c8350a8d95229609cae7d766",
+      "bytes": 6117,
+      "sha256": "585817bebd06ffa7c35ddc6a57c585fa24f6818e8e5e5670a0c866c4ffb500fd",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.mp4",
+      "path": "3D Lab/PTP1B Molecular Laboratory/experience/introduction.mp4",
+      "bytes": 6580672,
+      "sha256": "f27380254afa11f003c579c61e662e61b643347c9d3017109371f1f693df0192",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.html",
+      "path": "3D Lab/PTP1B Molecular Laboratory/experience/introduction.html",
+      "bytes": 9308796,
+      "sha256": "714fd4f3071bf817150f25a1ad819bd3ba543276ae01270186f57784a280e7ea",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction-preview.mp4",
+      "path": "3D Lab/PTP1B Molecular Laboratory/experience/introduction-preview.mp4",
+      "bytes": 2762510,
+      "sha256": "822eb59ba88a750baadb3cbfcfd830f79db3c640edc3c61b76f7d5519008d147",
       "release_url": ""
     }
   ],
