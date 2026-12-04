@@ -142,6 +142,21 @@ class SdkTransferTests(unittest.TestCase):
         self.assertEqual(self.s3.client.meta.config.max_pool_connections, 4)
         self.assertEqual(self.s3.client.meta.config.retries['total_max_attempts'], 3)
 
+    def test_attachment_metadata_uses_the_raw_key_and_utf8_download_filename(self):
+        path = self.root / 'staged'
+        path.write_bytes(b'csv fixture')
+        self.s3.upload(path, 'a-case/attachment/测量 #1 50%.csv')
+        encoded = '%E6%B5%8B%E9%87%8F%20%231%2050%25.csv'
+        body, headers = self.server.objects['/fixture/cases/a-case/attachment/' + encoded]
+        self.assertEqual(body, path.read_bytes())
+        self.assertEqual(headers['Content-Type'], 'text/csv')
+        self.assertEqual(headers['Content-Disposition'], "attachment; filename*=UTF-8''" + encoded)
+        self.assertEqual(headers['x-amz-meta-sha256'], hashlib.sha256(body).hexdigest())
+        self.s3.upload(path, 'a-case/attachment/attachment.json')
+        _, index_headers = self.server.objects['/fixture/cases/a-case/attachment/attachment.json']
+        self.assertEqual(index_headers['Content-Type'], 'application/json')
+        self.assertNotIn('Content-Disposition', index_headers)
+
     def test_large_file_uses_managed_multipart_with_per_object_metadata(self):
         from botocore.stub import Stubber
         path = self.root / 'large.science'

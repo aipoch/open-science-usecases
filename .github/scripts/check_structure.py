@@ -297,9 +297,13 @@ def unique_keys(pairs):
     return result
 
 
+def reject_non_json_number(value):
+    raise ValueError(f'{value} is not a JSON number')
+
+
 def read_json(text, source):
     try:
-        return json.loads(text, object_pairs_hook=unique_keys)
+        return json.loads(text, object_pairs_hook=unique_keys, parse_constant=reject_non_json_number)
     except json.JSONDecodeError as error:
         raise ValueError(f"Couldn't read {source} as JSON at line {error.lineno}, column {error.colno}: "
                          f"{error.msg}. Check the commas, quotes, and brackets at that location.") from error

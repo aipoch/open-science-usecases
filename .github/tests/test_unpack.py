@@ -107,6 +107,61 @@ class UnpackTests(unittest.TestCase):
         self.assertEqual(unpack(self.package, audit, verify_only=True), restored)
         self.assertEqual(list(audit.iterdir()), [])
 
+    def test_references_only_attachment_index_restores_and_audits_without_entities(self):
+        path = 'attachment/attachment.json'
+        raw = json.dumps({'schemaVersion': 1, 'projectId': 'p', 'sessionId': 's', 'revision': 1,
+                          'categories': [], 'files': [], 'resourceReferences': [
+                              {'kind': 'connector', 'id': 'reference', 'name': 'Reference'}]}).encode()
+        self.files[path] = raw
+        self.restore(features=['attachment', 'attachment-resources-v1'])
+        self.assertEqual((self.output / path).read_bytes(), raw)
+        self.assertEqual(len(list((self.output / 'attachment').iterdir())), 1)
+        audit = self.root / 'audit'
+        audit.mkdir()
+        verified = unpack(self.package, audit, verify_only=True)
+        self.assertIn({'path': path, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}, verified)
+
+    def test_attachment_schema_features_and_entity_set_are_checked_on_both_passes(self):
+        sample = Path(__file__).with_name('fixtures') / 'attachments' / 'v1.science'
+        with tarfile.open(sample) as archive:
+            base = {m.name: archive.extractfile(m).read() for m in archive if m.isfile()}
+        manifest = json.loads(base.pop('manifest.json'))
+        path = 'attachment/attachment.json'
+        def reject(files, *, features=manifest['requiredFeatures'], inventory=manifest['inventory'], extra=()):
+            self.package.write_bytes(archive_bytes(files, inventory, features=features, extra=extra))
+            for audit in (False, True):
+                with self.assertRaises(ValueError):
+                    unpack(self.package, self.output, verify_only=audit)
+                self.assertEqual(list(self.output.iterdir()), [])
+
+        index = json.loads(base[path])
+        # Unknown extension fields are preserved verbatim, so their JSON must be portable too.
+        reject({**base, path: json.dumps({**index, 'measurement': float('nan')}).encode()})
+        note, csv, *others = index['files']
+        for change in ({'categoryId': 'cat_missing'}, {'id': note['id']},
+                       {'name': 'FIELDS.TXT'}, {'wholeSpecialistPackage': True},
+                       {'sha256': 'f' * 64}, {'size': csv['size'] + 1}):
+            with self.subTest(change=change):
+                modified = {**index, 'files': [note, {**csv, **change}, *others]}
+                reject({**base, path: json.dumps(modified).encode()})
+        for change in ({'categories': index['categories'] * 2},
+                       {'resourceReferences': [others[-1]['resource']]}):
+            with self.subTest(change=change):
+                reject({**base, path: json.dumps({**index, **change}).encode()})
+        reject({key: data for key, data in base.items() if key != 'attachment/fields.txt'})
+        reject({**base, 'attachment/extra.txt': b'x'})
+        subdir = tarfile.TarInfo('attachment/extra')
+        subdir.type = tarfile.DIRTYPE
+        reject(base, extra=[(subdir, b'')])
+        reject(base, features=[])
+        reject(base, features=['attachment'])
+        reject({key: data for key, data in base.items() if not key.startswith('attachment/')},
+               features=['attachment-resources-v1'])
+        reject({**base, 'objects/item': b'x'}, inventory=[*manifest['inventory'],
+               declaration('objects/item', b'x', storageKey='Attachment/fields.txt')])
+        reject(base, inventory=[*manifest['inventory'],
+               declaration('attachment/fields.txt', base['attachment/fields.txt'])])
+
     def test_unknown_features_are_rejected_before_restoration_or_audit(self):
         self.package.write_bytes(archive_bytes(
             self.files, self.inventory, features=['log-evidence', 'future-capability']))
