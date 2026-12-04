@@ -1,5 +1,32 @@
 [
   {
+    "title": "MiniMax M4: Claims, Evidence, and the Compute-Constraint Frontier",
+    "name": "minimax-m4-claims-evidence-and-the-compute-constraint-frontier",
+    "catalog": "AI Research",
+    "catalog_name": "ai-research",
+    "cover": {
+      "file_name": "MiniMax M4 - Claims, Evidence, and the Compute-Constraint Frontier.png",
+      "path": "AI Research/MiniMax M4 - Claims, Evidence, and the Compute-Constraint Frontier/MiniMax M4 - Claims, Evidence, and the Compute-Constraint Frontier.png",
+      "bytes": 502096,
+      "sha256": "3add5efa2bd6505af553b0a29aa4e446d4a58bbeee4070d3c89fabcfe761189d",
+      "release_url": ""
+    },
+    "case": {
+      "file_name": "MiniMax-M4---Claims,-Evidence,-and-the-Compute-Constraint-Frontier.science",
+      "path": "AI Research/MiniMax M4 - Claims, Evidence, and the Compute-Constraint Frontier/MiniMax-M4---Claims,-Evidence,-and-the-Compute-Constraint-Frontier.science",
+      "bytes": 15207859,
+      "sha256": "bf3aea22fa7c4499dfcea8faa6926b1a2fe80cb77eb52b5ad50789060547f3be",
+      "release_url": "https://huggingface.co/datasets/AIPOCH-AI/open-science-usecases/resolve/7aa734e2fcf690972aeca307a1495c8208399c09/AI%20Research/MiniMax%20M4%20-%20Claims%2C%20Evidence%2C%20and%20the%20Compute-Constraint%20Frontier/MiniMax-M4---Claims%2C-Evidence%2C-and-the-Compute-Constraint-Frontier.science"
+    },
+    "introduction": {
+      "file_name": "MiniMax M4 - Claims, Evidence, and the Compute-Constraint Frontier.md",
+      "path": "AI Research/MiniMax M4 - Claims, Evidence, and the Compute-Constraint Frontier/MiniMax M4 - Claims, Evidence, and the Compute-Constraint Frontier.md",
+      "bytes": 33039,
+      "sha256": "649ef638dc14afbc8164f3b3900d70e8c3cfe6f001f2cdcc48528783bb8920d4",
+      "release_url": ""
+    }
+  },
+  {
     "title": "Invariant Subspace Problem — Independent Proof Verification",
     "name": "invariant-subspace-laboratory",
     "catalog": "3D Lab",
@@ -2348,6 +2375,11 @@
       "bytes": 2244,
       "sha256": "0d1b8752072ccf766f1cf4c3fe01c257275b8d581938eb0f6d02714d3256470b",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=ZCv-AcudSIw",
+      "file_name": "Can AI Find Three Contradictions in a 20-Page Presentation? | Open-Science Web Demo"
     }
   },
   {
@@ -2375,6 +2407,11 @@
       "bytes": 2609,
       "sha256": "ed0bdd87158fe3c30f841180a0c6e25d13eb0eebbeb28c0ed8e139966beb18ca",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=b8NLa9aj8to",
+      "file_name": "Can AI Fit 10 London Landmarks Into One Day? | Open-Science Web Demo"
     }
   },
   {
@@ -2402,6 +2439,11 @@
       "bytes": 3761,
       "sha256": "c6bc970ec6b01b9bb76fb049a639de0483b71dd90186c298a3d5fb9645bbca11",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=-AKHFsdbxFI",
+      "file_name": "Can AI Fit Eight Tasks in 30 Minutes? | Open-Science Web Demo"
     }
   },
   {
@@ -2429,6 +2471,11 @@
       "bytes": 3223,
       "sha256": "01f092e6df20ccf3314f5a2582133a67406eea71735780ccc6b0d0d0b551dabf",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=O00xk44_f4I",
+      "file_name": "Can AI Fix a Tiny Bug? | Open-Science Web Demo"
     }
   },
   {
@@ -2456,6 +2503,11 @@
       "bytes": 2366,
       "sha256": "a65ecca0967cb6323e17857711f1b0272bfe55c73efa46ccb5f42d91827fa6fb",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=W9rbaaqZQkM",
+      "file_name": "Can AI Guess the Animal in 20 Yes-or-No Questions? | Open-Science Web Demo"
     }
   },
   {
@@ -2483,6 +2535,11 @@
       "bytes": 3308,
       "sha256": "f9c5c7c7bc3edcc5d8329d50d82f9a66f78f8fb92b907df6e8fa38df458aa39d",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=cDKwDMH0Qo0",
+      "file_name": "Can AI Keep Track of Corrections in Meeting Notes? | Open-Science Web Demo"
     }
   },
   {
@@ -2513,8 +2570,8 @@
     },
     "video": {
       "type": "youtube",
-      "file_path": "https://www.youtube.com/watch?v=7aYYAK7Xo-Y",
-      "file_name": "Can AI Make Good Trade-Offs When Packing a Suitcase? — Open-Science Web Demo"
+      "file_path": "https://www.youtube.com/watch?v=ugrewv-OrUw",
+      "file_name": "Can AI Make Good Trade-Offs When Packing a Suitcase? | Open-Science Web Demo"
     }
   },
   {
@@ -2569,6 +2626,11 @@
       "bytes": 2474,
       "sha256": "17e4ca88c287036e0695a477a119388aaed6f383d180072dbcb3356d6f04e0a8",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=RCXcyA2VQfY",
+      "file_name": "Can AI Pick the Right Contact? | Open-Science Web Demo"
     }
   },
   {
