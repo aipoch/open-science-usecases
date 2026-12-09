@@ -24,6 +24,11 @@
       "bytes": 33039,
       "sha256": "649ef638dc14afbc8164f3b3900d70e8c3cfe6f001f2cdcc48528783bb8920d4",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=v3DhbJTwrzQ",
+      "file_name": "MiniMax M4: What the Claims Establish | Open-Science Web Demo"
     }
   },
   {
@@ -2658,6 +2663,11 @@
       "bytes": 2491,
       "sha256": "cadd39346ee332cece9a69a798c3dc0821d4653f49dabfef57de036137bc533a",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=oP-xBTB-1qg",
+      "file_name": "Can AI Plan a Fair Chinese Shared Dinner? | Open-Science Web Demo"
     }
   },
   {
@@ -2685,6 +2695,11 @@
       "bytes": 2448,
       "sha256": "b8812096685760cb6748cd337ad00f38c8fcb658677d681bcd2d664c1d63f55f",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=DbKpeGDesUM",
+      "file_name": "Can AI Plan Seven Lunches Under $50 with Full Packages? | Open-Science Web Demo"
     }
   },
   {
@@ -2712,6 +2727,11 @@
       "bytes": 2281,
       "sha256": "8b471a85efcb101251ea6f1921598bf3091286408ce6707e0ff8daf6c06d5704",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=TmViXDXLi9w",
+      "file_name": "Can AI Read the Numbers from One Chart? | Open-Science Web Demo"
     }
   },
   {
@@ -2739,6 +2759,11 @@
       "bytes": 5109,
       "sha256": "6578ecea5291865cdf0e4c248f0fa46c2ca4b93df83b4c1a6f21fac3feb80c60",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=xuMyePYELVE",
+      "file_name": "Can AI Recommend Movies That Follow Your Rules? | Open-Science Web Demo"
     }
   },
   {
@@ -2766,6 +2791,11 @@
       "bytes": 5276,
       "sha256": "c6b33ddad3b0d6d1f46e9edd7d3f5b9b98b9414493fe1909bb66045b1bad5676",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=S0WMIwbBEtE",
+      "file_name": "Can an AI Bidder Overpay and Lose Money? | Open-Science Web Demo"
     }
   },
   {
@@ -2793,6 +2823,11 @@
       "bytes": 4524,
       "sha256": "c0727e986493c81136014c312b8f03fd03708db673f1643d2145020fd04beb5a",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=hsWpBwaTSts",
+      "file_name": "Can Jev Route Prompts as Well as General LLMs? | Open-Science Web Demo"
     }
   },
   {
@@ -2874,6 +2909,11 @@
       "bytes": 2507,
       "sha256": "6da0b6c70ab47277e97f844fbcb264786da414dc5d0e8510577d8de317a4669a",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=Fi48GfRItMk",
+      "file_name": "Can Social Pressure Make AI Change a Correct Answer? | Open-Science Web Demo"
     }
   },
   {
@@ -3144,6 +3184,11 @@
       "bytes": 7448,
       "sha256": "f163de2eb859e07c55c7e887714f0274c22f658b9af996d023ab145d6080b5cb",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=mAa9oTdbHO4",
+      "file_name": "How Far Has AI Drug Discovery Really Gotten? | Open-Science Web Demo"
     }
   },
   {
