@@ -20,6 +20,33 @@ from urllib.request import urlopen
 from manifest_diff import git
 from publish import extracted_prefix, file_integrity
 from check_structure import read_json
+from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES,
+                                 MAX_ATTACHMENT_FILE_BYTES, attachment_key, matches, upload_headers, validate_index)
+
+MAX_PACKAGE_BYTES = 256 * 1024 ** 3
+MAX_INVENTORY = 10000
+MAX_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5  # Index and archive metadata.
+SOURCE_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}')
+
+
+class ScienceTarInfo(tarfile.TarInfo):
+    @classmethod
+    def frombuf(cls, buf, encoding, errors):
+        member = super().frombuf(buf, encoding, errors)
+        # tarfile reads extended headers internally before yielding a member.
+        if member.type in (tarfile.XHDTYPE, tarfile.XGLTYPE, tarfile.GNUTYPE_LONGNAME,
+                            tarfile.GNUTYPE_LONGLINK, tarfile.SOLARIS_XHDTYPE):
+            if not 0 <= member.size <= 8 * 1024 ** 2:
+                raise ValueError('Extended archive header exceeds the metadata limit')
+        return member
+
+
+def member_limit(name):
+    if name == 'manifest.json':
+        return 8 * 1024 ** 2
+    if name == INDEX or (not name.startswith('attachment/') and name.endswith('.json')):
+        return 256 * 1024 ** 2
+    return MAX_ATTACHMENT_FILE_BYTES if name.startswith('attachment/') else 32 * 1024 ** 3
 
 
 def relative_path(value):
@@ -47,7 +74,8 @@ def check_layout(entries):
         for length in range(1, len(parts) + 1):
             name = '/'.join(parts[:length])
             directory = length < len(parts) or is_directory
-            portable = unicodedata.normalize('NFC', name).casefold()
+            portable = (attachment_key(name) if name.startswith('attachment/')
+                        else unicodedata.normalize('NFC', name).casefold())
             previous = nodes.get(portable)
             if previous is not None and previous != (name, directory):
                 raise ValueError('Portable path collision or file/directory conflict: ' + path)
@@ -90,12 +118,21 @@ def download(url, target, resource):
 def unpack(package, output, verify_only=False):
     if output.is_symlink() or not output.is_dir() or any(output.iterdir()):
         raise ValueError('Extraction requires an empty, non-symlink output directory')
-    with tarfile.open(package, 'r:gz') as archive:
-        members = archive.getmembers()
+    if package.stat().st_size > MAX_PACKAGE_BYTES:
+        raise ValueError('Package exceeds the compressed size limit')
+    with tarfile.open(package, 'r:gz', tarinfo=ScienceTarInfo) as archive:
+        members = []
+        total = 0
+        for member in archive:
+            total += member.size
+            if (len(members) >= MAX_MEMBERS or not 0 <= member.size <= member_limit(member.name)
+                    or total > MAX_PACKAGE_BYTES or member.offset_data + member.size > MAX_PACKAGE_BYTES):
+                raise ValueError('Package exceeds archive limits')
+            members.append(member)
         # tarfile stops at the end-of-archive blocks, before gzip's CRC/size trailer.
         # Consume the tail too so truncated/corrupt compression cannot look complete.
         for chunk in iter(lambda: archive.fileobj.read(1024 * 1024), b''):
-            if chunk.strip(b'\x00'):
+            if archive.fileobj.tell() > MAX_PACKAGE_BYTES or chunk.strip(b'\x00'):
                 raise ValueError('Unexpected content after the tar end marker')
         for member in members:
             if (member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE, tarfile.DIRTYPE)
@@ -114,13 +151,14 @@ def unpack(package, output, verify_only=False):
         manifest = package_json('manifest.json')
         if (not isinstance(manifest, dict) or manifest.get('format') != 'open-science-session'
                 or type(manifest.get('schemaVersion')) is not int or manifest['schemaVersion'] != 1
-                or not isinstance(manifest.get('inventory'), list)):
+                or not isinstance(manifest.get('inventory'), list)
+                or len(manifest['inventory']) > MAX_INVENTORY):
             raise ValueError('Unsupported science package format')
         features = manifest.get('requiredFeatures', [])
-        # Match open-science's packageFeatureSchema; feature payloads use the same inventory.
+        # Only capabilities supported by public replay are eligible for publication.
         if not isinstance(features, list) or any(
                 feature not in ('literature', 'ro-crate', 'content-dedupe', 'research-film',
-                                'log-evidence', 'compute-log-evidence')
+                                'log-evidence', 'compute-log-evidence', ATTACHMENT_FEATURE, *ATTACHMENT_SUBFEATURES)
                 for feature in features):
             raise ValueError('Unsupported package features')
         session = package_json('session.json')
@@ -130,6 +168,30 @@ def unpack(package, output, verify_only=False):
         package_json('records.json')
 
         destinations = {'manifest.json': [('manifest.json', None)]}
+        attachment_members = [m for m in members if m.name.split('/')[0].casefold() == 'attachment']
+        if bool(attachment_members) != (ATTACHMENT_FEATURE in features):
+            raise ValueError('Invalid package attachment declaration')
+        if attachment_members:
+            if any(m.isdir() and m.name != 'attachment' for m in attachment_members):
+                raise ValueError('Unexpected attachment subdirectory')
+            index = package_json(INDEX)
+            files = validate_index(index, features)
+            source = manifest.get('source')
+            if (not isinstance(source, dict) or not matches(SOURCE_ID, source.get('projectId'))
+                    or not matches(SOURCE_ID, source.get('sessionId'))):
+                raise ValueError('Invalid package attachment source identity')
+            identity = (index['projectId'], index['sessionId'])
+            if (identity != (source['projectId'], source['sessionId'])
+                    or identity != (session['session'].get('projectId'), session['session'].get('id'))):
+                raise ValueError('Package attachment identity differs from manifest or session')
+            destinations[INDEX] = [(INDEX, None)]
+            for file in files:
+                path = 'attachment/' + file['name']
+                if path not in by_name or by_name[path].size != file['size']:
+                    raise ValueError('Missing or incorrectly sized attachment: ' + path)
+                destinations[path] = [(path, (file['size'], file['sha256']))]
+        elif any(feature in features for feature in ATTACHMENT_SUBFEATURES):
+            raise ValueError('Package attachment features require an attachment index')
         declared = {}
         for item in manifest['inventory']:
             if not isinstance(item, dict):
@@ -142,6 +204,8 @@ def unpack(package, output, verify_only=False):
                     or not isinstance(checksum, str) or not re.fullmatch(r'[a-fA-F0-9]{64}', checksum)):
                 raise ValueError('Invalid inventory size or checksum: ' + path)
             key = relative_path(item['storageKey']) if 'storageKey' in item else path
+            if any(p.split('/')[0].casefold() == 'attachment' for p in (path, key)):
+                raise ValueError('Reserved attachment inventory path: ' + path)
             if key.split('/')[0].casefold() == 'objects':
                 raise ValueError('Objects must be restored through storageKey: ' + path)
             if path in ('session.json', 'records.json', 'README.md') and 'storageKey' in item:
@@ -155,8 +219,10 @@ def unpack(package, output, verify_only=False):
             declared[path] = item
             destinations.setdefault(path, []).append((key, (size, checksum.lower())))
         if (not {'session.json', 'records.json', 'README.md'} <= declared.keys()
-                or set(by_name) != set(declared) | {'manifest.json'}):
+                or set(by_name) != set(destinations)):
             raise ValueError('Package inventory is incomplete or contains undeclared files')
+        if sum(by_name[path].size * len(targets) for path, targets in destinations.items()) > MAX_PACKAGE_BYTES:
+            raise ValueError('Restored package exceeds the size limit')
         check_layout([(key, False) for targets in destinations.values() for key, _ in targets])
 
         if verify_only:
@@ -190,7 +256,11 @@ def unpack(package, output, verify_only=False):
                     target.parent.mkdir(parents=True, exist_ok=True)
                     if first is None:
                         digest, count = hashlib.sha256(), 0
-                        with archive.extractfile(member) as source, target.open('xb') as destination:
+                        try:
+                            destination = target.open('xb')
+                        except FileExistsError as error:
+                            raise ValueError('Output filesystem cannot represent distinct package paths: ' + key) from error
+                        with destination, archive.extractfile(member) as source:
                             for chunk in iter(lambda: source.read(1024 * 1024), b''):
                                 digest.update(chunk); count += len(chunk); destination.write(chunk)
                         actual = (count, digest.hexdigest())
@@ -222,7 +292,7 @@ def expand_plan(root, plan, output, *, names=None, check_local=True):
     batch = None
     try:
         for package in plan.get('packages', []):
-            prefix = extracted_prefix(package['name'])
+            extracted_prefix(package['name'])  # Validate before using the slug as a staging path.
             if batch is None:
                 output.mkdir(parents=True, exist_ok=True)
                 batch = Path(tempfile.mkdtemp(prefix='run-', dir=output))
@@ -241,8 +311,11 @@ def expand_plan(root, plan, output, *, names=None, check_local=True):
             extracted.mkdir()
             verified = unpack(downloaded, extracted)
             for item in sorted(verified, key=lambda item: item['path']):
-                generated.append({**item, 'path': str((extracted / item['path']).resolve()),
-                                  'key': prefix + item['path']})
+                key = published_key(package['name'], item['path'])
+                upload = {**item, 'path': str((extracted / item['path']).resolve()), 'key': key}
+                if item['path'].startswith('attachment/'):
+                    upload['content_type'] = upload_headers(key)['ContentType']
+                generated.append(upload)
     except BaseException:
         if batch is not None:
             shutil.rmtree(batch)
@@ -255,6 +328,10 @@ def expand_plan(root, plan, output, *, names=None, check_local=True):
     group_files(result)
     result['extraction_complete'] = True
     return result
+
+
+def published_key(name, path):
+    return (name + '/' if path.startswith('attachment/') else extracted_prefix(name)) + path
 
 
 def main():

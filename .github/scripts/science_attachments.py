@@ -1,0 +1,166 @@
+"""Validate the independent Science attachment index and describe its published objects."""
+from datetime import date
+import mimetypes
+import re
+import unicodedata
+from urllib.parse import quote
+
+INDEX = 'attachment/attachment.json'
+ATTACHMENT_FEATURE = 'attachment'
+RESOURCE_FEATURE = 'attachment-resources-v1'
+FOLDERS_FEATURE = 'attachment-folders-v1'
+CAPACITY_FEATURE = 'attachment-capacity-v1'
+ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE)
+NOTE_FILENAME = 'introduction.md'
+MAX_RESOURCE_FILES = 50
+MAX_ORDINARY_FILES = 100
+MAX_ATTACHMENT_FILES = MAX_ORDINARY_FILES + MAX_RESOURCE_FILES
+LEGACY_ORDINARY_FILES = 50
+MAX_FOLDER_LEVELS = 4
+MAX_ATTACHMENT_FILE_BYTES = 10 * 1024 ** 3
+MAX_SAFE_INTEGER = 2 ** 53 - 1
+SHA256 = re.compile(r'[a-f0-9]{64}')
+PORTABLE_FORBIDDEN = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f-\x9f]')
+DEVICE = re.compile(r'(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)', re.I)
+CATEGORY = re.compile(r'cat_[a-zA-Z0-9-]+')
+FILE = re.compile(r'att_[a-zA-Z0-9-]+')
+TIMESTAMP = re.compile(
+    r'\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?'
+    r'(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)', re.ASCII
+)
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def matches(pattern, value):
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def attachment_key(value):
+    return unicodedata.normalize('NFC', value).lower()
+
+
+def text(value, limit=None):
+    return isinstance(value, str) and bool(value) and (limit is None or len(value) <= limit)
+
+
+def integer(value, minimum=0, maximum=MAX_SAFE_INTEGER):
+    return (type(value) in (int, float) and minimum <= value <= maximum
+            and (type(value) is int or value.is_integer()))
+
+
+def timestamp(value):
+    require(matches(TIMESTAMP, value), 'Invalid attachment timestamp')
+    # Python has no year zero. Both years 0000 and 2000 are leap years in the native calendar.
+    day = value[:10]
+    try:
+        date.fromisoformat('2000' + day[4:] if day.startswith('0000') else day)
+    except ValueError as error:
+        raise ValueError('Invalid attachment timestamp') from error
+
+
+def unique(values, label):
+    require(len(set(values)) == len(values), f'Duplicate {label}')
+
+
+def resource_key(value):
+    require(isinstance(value, dict) and set(value) == {'kind', 'id', 'name'}
+            and value['kind'] in ('skill', 'connector', 'specialist')
+            and text(value['id'], 512) and text(value['name'], 512), 'Invalid attachment resource')
+    return value['kind'], value['id']
+
+
+def validate_index(index, features):
+    require(isinstance(index, dict) and integer(index.get('schemaVersion'), 1, 1)
+            and integer(index.get('revision'), 1) and text(index.get('projectId'))
+            and text(index.get('sessionId')), 'Unsupported attachment index')
+    categories, files, refs = index.get('categories'), index.get('files'), index.get('resourceReferences', [])
+    require(isinstance(categories, list) and len(categories) <= 50 and isinstance(files, list)
+            and len(files) <= MAX_ATTACHMENT_FILES and isinstance(refs, list)
+            and len(refs) <= MAX_RESOURCE_FILES
+            and (files or refs), 'Invalid or empty attachment index')
+    parent_ids, sibling_names = {}, []
+    for category in categories:
+        require(isinstance(category, dict) and matches(CATEGORY, category.get('id')),
+                'Invalid attachment category ID')
+        category_id = category['id']
+        require(category_id not in parent_ids, 'Duplicate attachment category ID')
+        name = category.get('name')
+        require(text(name, 64) and name == name.strip().strip('\ufeff')
+                and not re.search(r'[\x00-\x1f\x7f-\x9f]', name), 'Invalid attachment category name')
+        timestamp(category.get('createdAt'))
+        parent_id = category.get('parentId')
+        require('parentId' not in category or matches(CATEGORY, parent_id), 'Invalid attachment folder parent')
+        parent_ids[category_id] = parent_id
+        sibling_names.append((parent_id, attachment_key(name)))
+    unique(sibling_names, 'attachment category name among siblings')
+    for parent_id in parent_ids.values():
+        for _ in range(MAX_FOLDER_LEVELS - 1):
+            if parent_id is None:
+                break
+            require(parent_id in parent_ids, 'Invalid attachment folder parent')
+            parent_id = parent_ids[parent_id]
+        require(parent_id is None, 'Invalid attachment folder depth or cycle')
+    require(any(parent_ids.values()) == (FOLDERS_FEATURE in features), 'Invalid attachment folder feature')
+    resources = [resource_key(ref) for ref in refs]
+    file_ids, names = [], []
+    for file in files:
+        require(isinstance(file, dict) and matches(FILE, file.get('id'))
+                and text(file.get('originalName')) and text(file.get('mimeType'))
+                and integer(file.get('size'), maximum=MAX_ATTACHMENT_FILE_BYTES)
+                and matches(SHA256, file.get('sha256')) and 'categoryId' in file,
+                'Invalid attachment file')
+        name = file.get('name')
+        require(isinstance(name, str) and bool(name) and not PORTABLE_FORBIDDEN.search(name)
+                and not DEVICE.match(name) and not name.endswith((' ', '.')) and not name.startswith('.')
+                and unicodedata.is_normalized('NFC', name) and len(name.encode()) <= 255
+                and attachment_key(name) != 'attachment.json'
+                and (attachment_key(name) != NOTE_FILENAME or name == NOTE_FILENAME),
+                f'Invalid attachment name: {name!r}')
+        category_id = file['categoryId']
+        require(category_id is None or (matches(CATEGORY, category_id) and category_id in parent_ids
+                                        and name != NOTE_FILENAME),
+                'Invalid attachment category association')
+        timestamp(file.get('addedAt'))
+        if 'updatedAt' in file:
+            timestamp(file['updatedAt'])
+        if 'resource' in file:
+            resources.append(resource_key(file['resource']))
+            require(category_id is None and name != NOTE_FILENAME, 'Resource cannot be categorized or used as the note')
+        if 'resourceContentSha256' in file:
+            require(matches(SHA256, file['resourceContentSha256']), 'Invalid attachment resource content checksum')
+        if 'wholeSpecialistPackage' in file:
+            require(file['wholeSpecialistPackage'] is True and file.get('resource', {}).get('kind') == 'specialist',
+                    'Invalid whole Specialist package marker')
+        file_ids.append(file['id'])
+        names.append(attachment_key(name))
+    unique(file_ids, 'attachment file ID')
+    unique(names, 'portable attachment filename')
+    unique(resources, 'attachment resource key')
+    resource_files = len(resources) - len(refs)
+    ordinary_files = len(files) - resource_files
+    require(resource_files <= MAX_RESOURCE_FILES and ordinary_files <= MAX_ORDINARY_FILES,
+            'Too many attachment files')
+    require((ordinary_files > LEGACY_ORDINARY_FILES) == (CAPACITY_FEATURE in features),
+            'Invalid attachment capacity feature')
+    require(bool(resources) == (RESOURCE_FEATURE in features), 'Invalid attachment resource feature')
+    return files
+
+
+def is_attachment_key(key):
+    return key.partition('/')[2].startswith('attachment/')
+
+
+def upload_headers(key):
+    name = key.rsplit('/', 1)[-1]
+    if key.endswith('/' + INDEX):
+        return {'ContentType': 'application/json'}
+    content_type = mimetypes.guess_type(name)[0] or 'application/octet-stream'
+    if name.lower().endswith(('.md', '.markdown')):
+        content_type = 'text/markdown'
+    # Cross-origin anchors rely on the response to download rather than navigate.
+    return {'ContentType': content_type,
+            'ContentDisposition': "attachment; filename*=UTF-8''" + quote(name, safe='')}

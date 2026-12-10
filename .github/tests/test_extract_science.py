@@ -210,6 +210,113 @@ class ExtractionTests(GitFixture):
             [sys.executable, '-B', str(Path(__file__).with_name('fake_publish.py')), '--apply-plan', str(self.plan_file)],
             cwd=self.root, env=env, text=True, capture_output=True)
 
+    def test_canonical_attachment_objects_are_verified_and_published_before_discovery(self):
+        self.entry['name'] = 'attachment-demo'
+        self.base = self.initial
+        fixtures = Path(__file__).with_name('fixtures') / 'attachments'
+        # Both archives were written and read back by Open Science 646d6a99c.
+        v1 = self.declare((fixtures / 'canonical-v1.science').read_bytes())
+        self.extract()
+        s3, env = self.s3_fixture()
+        case = s3 / 'bucket/cases/attachment-demo'
+        trace = s3 / 'calls.jsonl'
+
+        def verify_objects(version):
+            with tarfile.open(fixtures / ('canonical-' + version + '.science')) as archive:
+                names = [m.name for m in archive if m.name.startswith('attachment/')]
+                self.assertEqual(len(names), 7)
+                self.assertEqual({p.name for p in (case / 'attachment').iterdir()},
+                                 {name.split('/')[1] for name in names})
+                for name in names:
+                    self.assertEqual((case / name).read_bytes(), archive.extractfile(name).read())
+            self.assertFalse((case / 'extracted/attachment').exists())
+
+        def transfers():
+            calls = [json.loads(line) for line in trace.read_text().splitlines()]
+            writes = [args[3] for args in calls if args[:2] == ['s3', 'cp']]
+            return [key.rsplit('/', 1)[-1] for key in writes if '/attachment/' in key], writes
+
+        # Interrupt the catalog checkpoint after a successful resource transfer.
+        first = self.publish({**env, 'FAKE_S3_FAIL_PUT_NUMBER': '1'})
+        self.assertNotEqual(first.returncode, 0)
+        verify_objects('v1')
+        attachments, writes = transfers()
+        self.assertEqual(len(attachments), 7)
+        self.assertEqual(attachments[-1], 'attachment.json')
+        self.assertLess(writes.index('s3://bucket/cases/attachment-demo/attachment/attachment.json'),
+                        writes.index('s3://bucket/cases/attachment-demo/extracted/manifest.json'))
+        self.assertEqual((case.parent / 'manifest.json').read_text(), self.git('show', self.initial + ':manifest.json'))
+
+        remote = case / 'attachment/fields.txt'
+        data = remote.read_bytes()
+        for defect in ('missing object', 'missing checksum', 'wrong length'):
+            with self.subTest(defect=defect):
+                if defect == 'missing object':
+                    remote.unlink()
+                elif defect == 'missing checksum':
+                    sidecar = s3 / 'metadata.json'
+                    metadata = json.loads(sidecar.read_text())
+                    metadata['bucket/cases/attachment-demo/attachment/fields.txt'] = {}
+                    sidecar.write_text(json.dumps(metadata))
+                else:
+                    remote.write_bytes(data + b'x')
+                trace.unlink()
+                failed = self.publish({**env, 'FAKE_S3_FAIL_PUT_NUMBER': '1'})
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertEqual(transfers()[0], ['fields.txt'])
+                verify_objects('v1')
+
+        # Fresh plan from the still-accepted baseline. All seven attachment keys must get HEAD.
+        trace.unlink()
+        self.plan_file.write_text(json.dumps(self.plan()))
+        self.extract()
+        retry = self.publish(env)
+        self.assertEqual(retry.returncode, 0, retry.stderr)
+        self.assertEqual(transfers()[0], [])
+        calls = [json.loads(line) for line in trace.read_text().splitlines()]
+        heads = [args[5] for args in calls if args[:2] == ['s3api', 'head-object'] and '/attachment/' in args[5]]
+        self.assertCountEqual(heads, ['cases/attachment-demo/attachment/' + p.name
+                                      for p in (case / 'attachment').iterdir()])
+
+        self.base = v1
+        trace.unlink()
+        self.declare((fixtures / 'canonical-v2.science').read_bytes())
+        self.extract()
+        previous_index = (case / 'attachment/attachment.json').read_bytes()
+        previous_checkpoint = (case.parent / 'manifest.json').read_bytes()
+        previous_discovery = (case / 'extracted/manifest.json').read_bytes()
+        for failure in ({'FAKE_S3_HEAD_ERROR': '403'}, {'FAKE_S3_FAIL': 'cp'}, {'FAKE_S3_BAD_HEAD': '1'}):
+            with self.subTest(failure=failure):
+                failed = self.publish({**env, **failure})
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertEqual((case / 'attachment/attachment.json').read_bytes(), previous_index)
+                self.assertEqual((case.parent / 'manifest.json').read_bytes(), previous_checkpoint)
+                self.assertEqual((case / 'extracted/manifest.json').read_bytes(), previous_discovery)
+                trace.unlink()
+        updated = self.publish(env)
+        self.assertEqual(updated.returncode, 0, updated.stderr)
+        self.assertEqual(transfers()[0], ['测量 #1 50%.csv', 'attachment.json'])
+        verify_objects('v2')
+
+    def test_removing_attachments_switches_discovery_only_after_payloads_succeed(self):
+        self.declare(package_bytes())
+        self.extract()
+        s3, env = self.s3_fixture()
+        manifest = s3 / 'bucket/cases/a-case/extracted/manifest.json'
+        previous = b'{"requiredFeatures":["attachment"]}'
+        manifest.write_bytes(previous)
+        checkpoint = (manifest.parents[2] / 'manifest.json').read_bytes()
+        failed = self.publish({**env, 'FAKE_S3_FAIL': 'cp'})
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(manifest.read_bytes(), previous)
+        self.assertEqual((manifest.parents[2] / 'manifest.json').read_bytes(), checkpoint)
+        retry = self.publish(env)
+        self.assertEqual(retry.returncode, 0, retry.stderr)
+        self.assertNotIn('attachment', json.loads(manifest.read_bytes()).get('requiredFeatures', []))
+        calls = [json.loads(line) for line in (s3 / 'calls.jsonl').read_text().splitlines()]
+        self.assertEqual([c[3] for c in calls if c[:2] == ['s3', 'cp']][-1],
+                         's3://bucket/cases/a-case/extracted/manifest.json')
+
     def test_repository_package_uses_fresh_output_and_preserves_existing_directories(self):
         after = self.declare()
         old = self.output / 'a-case/extracted/stale.txt'
@@ -252,7 +359,7 @@ class ExtractionTests(GitFixture):
                       [item['key'] for item in plan['files']])
         calls = [json.loads(line) for line in (s3 / 'calls.jsonl').read_text().splitlines()]
         self.assertEqual(next(c for c in calls if c[:2] == ['s3', 'rm']), ['s3', 'rm', 's3://bucket/cases/a-case/extracted/',
-                                   '--recursive', '--only-show-errors'])
+                                   '--recursive', '--only-show-errors', '--exclude', 'manifest.json'])
         self.assertEqual(calls[-1][:3], ['cloudfront', 'wait', 'invalidation-completed'])
         metadata = json.loads((s3 / 'metadata.json').read_text())
         for path in (target / 'a-case/extracted').rglob('*'):

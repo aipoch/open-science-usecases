@@ -38,7 +38,7 @@ Optional [interactive experiences](../GUIDED-LABS.md) use a committed directory 
 
 ## Candidates and deduplication
 
-Only candidate covers and introductions that are not marked for forced upload receive a target S3 `HeadObject` check. Upload is skipped only when both the target `Metadata.sha256` and `ContentLength` match. Missing objects, missing metadata, or SHA or size mismatches trigger preparation and upload. A 403, network failure, or other error causes failure and must not be treated as a missing object; only an explicit 404/NoSuchKey/NotFound from HeadObject indicates absence.
+During source preparation, candidate covers and introductions without a forced upload receive a target S3 `HeadObject` check. Attachment objects have a separate per-object check during transfer. Upload is skipped only when both the target `Metadata.sha256` and `ContentLength` match. Missing objects, missing metadata, or SHA or size mismatches trigger preparation and upload. A 403, network failure, or other error causes failure and must not be treated as a missing object; only an explicit 404/NoSuchKey/NotFound from HeadObject indicates absence.
 
 Source changes apply consistently to all three resource types: upload is forced even when target metadata matches. For `.science` packages, extraction and replacement are also selected. Packages do not use metadata deduplication. Metadata from the source download URL is not evidence about the target S3 object.
 
@@ -52,9 +52,27 @@ Local sources are read from their `path` in the fixed checkout and copied to a t
 
 A `.science` file is a gzipped tar archive. Extraction preserves the original bytes of `session.json`, `records.json`, the package's `manifest.json`, and `README.md`. Resources in the inventory are restored to their corresponding paths under `extracted/` using `storageKey`, with support for `content-dedupe`. The intermediate `objects/` directory is not published, and historical `$DATA/` data is not rewritten. Clients must resolve `$DATA/<storageKey>` to the corresponding extracted URL and encode each path segment.
 
-The supported `requiredFeatures` are `literature`, `ro-crate`, `content-dedupe`, `research-film`, `log-evidence`, and `compute-log-evidence`, matching the application's package contract. Evidence and film payloads use the same verified inventory restoration; publication does not migrate their records or rewrite identities. Packages without these optional features remain supported, and unknown features are rejected. Older clients may require an upgrade to import packages declaring newer features.
+The publishing subset of `requiredFeatures` is `literature`, `ro-crate`, `content-dedupe`, `research-film`, `log-evidence`, `compute-log-evidence`, `attachment`, `attachment-resources-v1`, `attachment-folders-v1`, and `attachment-capacity-v1`. The Open Science desktop archive schema at `646d6a99c` also recognizes `scene-video-film`, `web-evidence-v2`, `web-restricted-result-v1`, and `web-search-operations-v1`. Publication rejects these four and any unknown feature before restoration. Supported evidence and film payloads use the same verified inventory restoration, preserving their records and identities.
+
+Desktop import also validates the full manifest schema and the native session and record data. The publisher validates the archive envelope, inventory and output paths for restoration, checks the version-2 session envelope, and preserves the metadata bytes. The desktop schema's checks on fields such as creation time, omissions, exclusions and inventory kinds remain part of desktop import.
 
 Extraction rejects path traversal, absolute paths, symbolic links, hard links, special files, duplicate or cross-platform conflicting paths, unsupported formats or features, missing or undeclared files, incorrect sizes or SHA values, and corrupt or truncated gzip data. Before execution, staged contents are verified again and the complete extraction upload inventory is audited against the verified package without extracting it to disk again. Missing items, extra files, and altered metadata are rejected. Candidates and checkpoints are derived again from the fixed commit, rejecting omitted forced uploads, fabricated skips, or tampered plans.
+
+### Science attachments
+
+When a selected package declares `attachment`, its independent v1 index owns every file under `attachment/`. Both archive passes validate the feature flags, index schema, portable names, exact membership, sizes and SHA-256 values. The publisher checks that the manifest source IDs follow the desktop format and match the index and session payload. The index follows the desktop attachment schema at `646d6a99c`, including Unicode code point limits, safe integer values, and date-times with seconds and a `Z` or `±HH:MM` offset.
+
+`attachment-folders-v1` records folder nesting in `categories[].parentId`, with up to four levels and 50 categories. `attachment-capacity-v1` is required above 50 ordinary files, up to 100 ordinary files and 50 resource files. `attachment-resources-v1` covers stored resources and up to 50 reference entries. Stored resources keep their original file bytes, including a Specialist ZIP and its nested skills. A reference-only package publishes just its index.
+
+The publisher writes the index at `<case-name>/attachment/attachment.json` and each payload alongside it at `<case-name>/attachment/<name>`, regardless of its folder in the index. The optional package description uses the exact filename `introduction.md` at the root of this directory, with a null category and no resource. The name is reserved case-insensitively. A file named `attachment.md` follows the ordinary attachment rules.
+
+Attachment filenames must use NFC and are compared for uniqueness by the desktop lowercase rule. Use case-sensitive staging, as in the Ubuntu workflow. If the staging filesystem aliases distinct names, extraction reports the collision and leaves the output empty.
+
+The publisher uses the raw UTF-8 S3 key and a UTF-8 filename in `Content-Disposition` for downloads. Each transfer starts with HEAD. Matching SHA-256 metadata and content length skip the write. An explicit missing object triggers an upload. Other mismatches trigger a same-key overwrite. Each write gets a second HEAD. Per-file decisions appear in the publication artifact.
+
+All payloads finish before `attachment/attachment.json`, then the runner writes `extracted/manifest.json` for discovery and advances the case checkpoint. A failed payload transfer leaves both previous discovery documents in place. Concurrent readers can see newer bytes for a same-name file before the index switches. The Web client refreshes and verifies the preview once in that case. The existing case wildcard invalidation covers both directories. Removing a file from the index or dropping the feature stops listing it. Old attachment objects remain in storage.
+
+Deploy the attachment-capable aipoch-web replay before enabling this publisher in the existing case workflow. No cross-repository action or catalog schema change is needed. Use a staging case to verify IAM for missing-object HEAD, PUT and read-back, CDN invalidation and CORS, UTF-8 download names, and desktop import from the original package. The existing baseline comparison selects packages. A retry of an uncommitted case checks all its attachment keys. An already accepted, unchanged package requires explicit selection for a historical backfill.
 
 ## Checkpoints and writes
 

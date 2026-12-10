@@ -18,6 +18,7 @@ from urllib.parse import quote, urlsplit
 
 from check_structure import catalog_errors, read_json, schema_errors, source_errors, selected_cases
 from experience import candidates as experience_candidates
+from science_attachments import is_attachment_key, upload_headers
 from manifest_diff import changed_entries, git
 from publication_steps import (build_steps, group_files, write_artifacts, print_plan,
                                Reporter)
@@ -236,9 +237,10 @@ class S3:
 
     def upload(self, path, key):
         _, checksum = file_integrity(path)
-        content_type = mimetypes.guess_type(str(path))[0] or 'application/octet-stream'
+        headers = (upload_headers(key) if is_attachment_key(key) else
+                   {'ContentType': mimetypes.guess_type(str(path))[0] or 'application/octet-stream'})
         self.client.upload_file(str(path), self.bucket, self.object_key(key),
-                                ExtraArgs={'Metadata': {'sha256': checksum}, 'ContentType': content_type},
+                                ExtraArgs={'Metadata': {'sha256': checksum}, **headers},
                                 Config=self.transfer_config)
 
     def head(self, key):
@@ -294,7 +296,8 @@ class S3:
     def clear_extracted(self, name):
         # Trailing slash prevents deleting similarly named sibling prefixes.
         subprocess.run(['aws', 's3', 'rm', self.target + '/' + extracted_prefix(name),
-                        '--recursive', '--only-show-errors'], check=True)
+                        '--recursive', '--only-show-errors',
+                        '--exclude', 'manifest.json'], check=True)
 
 
 def validate_prepared(root, plan, s3, *, names=None, check_local=True):
@@ -350,14 +353,17 @@ def validate_prepared(root, plan, s3, *, names=None, check_local=True):
     if packages and plan.get('extraction_complete') is not True:
         raise ValueError('All packages must be extracted before publication')
     # Bind the entire extracted upload inventory to verified package bytes, not mutable plan metadata.
-    from extract_science import unpack
+    from extract_science import published_key, unpack
     expanded = {}
     for package in packages:
         key = package['name'] + '/' + package['resource']['file_name']
         with tempfile.TemporaryDirectory() as temporary:
             inventory = unpack(root / originals[key]['path'], Path(temporary), verify_only=True)
         for item in inventory:
-            expanded[extracted_prefix(package['name']) + item['path']] = (item['bytes'], item['sha256'])
+            key = published_key(package['name'], item['path'])
+            expanded[key] = (item['bytes'], item['sha256'])
+            if is_attachment_key(key) and generated.get(key, {}).get('content_type') != upload_headers(key)['ContentType']:
+                raise ValueError('Attachment content type differs from verified package: ' + key)
     if {key: (item['bytes'], item['sha256']) for key, item in generated.items()} != expanded:
         raise ValueError('Extracted upload inventory differs from verified packages')
 

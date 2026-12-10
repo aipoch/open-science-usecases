@@ -9,6 +9,7 @@ from check_structure import source_errors, validate_head_size
 from publication_steps import (Reporter, encoded, digest, print_plan, write_artifacts,
                                step_directory, atomic_json, checkpoint_entries)
 from video_resources import changed_videos, validate_video
+from science_attachments import INDEX, is_attachment_key
 
 
 def step_names(step):
@@ -36,12 +37,22 @@ def upload_files(root, files, s3, step, state, reporter, workers, stop):
     pending = {}
 
     def transfer(item, file_state):
+        from publish import matching_head
         if stop.is_set():
             raise RuntimeError('Publication stopped before upload')
         started = time.monotonic()
         reporter.update(file_state, status='uploading')
         reporter.event(step, 'file', 'uploading', **item)
         try:
+            if is_attachment_key(item['key']):
+                head = s3.head(item['key'])
+                if matching_head(head, item):
+                    reporter.update(file_state, status='completed', action='skip')
+                    reporter.event(step, 'file', 'completed', key=item['key'], action='skip')
+                    return
+                action = 'upload' if head is None else 'overwrite'
+                reporter.update(file_state, action=action)
+                reporter.event(step, 'file', 'decision', key=item['key'], action=action)
             s3.upload(root / item['path'], item['key'])
             s3.verify_upload(item['key'], item['bytes'], item['sha256'])
         except Exception as error:
@@ -128,11 +139,32 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
         for name, files in by_case.items():
             if stop.is_set():
                 raise RuntimeError('Publication stopped before case writes')
-            if name in packages:
-                reporter.event(step, 'clear_extracted', 'uploading', name=name)
-                s3.clear_extracted(name)
-                reporter.event(step, 'clear_extracted', 'completed', name=name)
-            upload_files(root, files, s3, step, state, reporter, workers, stop)
+            if name not in packages:
+                upload_files(root, files, s3, step, state, reporter, workers, stop)
+                continue
+
+            index_key = name + '/' + INDEX
+            discovery_key = name + '/extracted/manifest.json'
+            attachments, ordinary, index, discovery = [], [], [], []
+            for pair in files:
+                key = pair[0]['key']
+                if key == index_key:
+                    index.append(pair)
+                elif key == discovery_key:
+                    discovery.append(pair)
+                elif is_attachment_key(key):
+                    attachments.append(pair)
+                else:
+                    ordinary.append(pair)
+
+            if attachments:
+                upload_files(root, attachments, s3, step, state, reporter, workers, stop)
+            reporter.event(step, 'clear_extracted', 'uploading', name=name)
+            s3.clear_extracted(name)
+            reporter.event(step, 'clear_extracted', 'completed', name=name)
+            upload_files(root, ordinary, s3, step, state, reporter, workers, stop)
+            # The prior discovery document remains readable even when the new package drops attachments.
+            upload_files(root, index + discovery, s3, step, state, reporter, 1, stop)
         reporter.update(state, status='ready')
         reporter.event(step, 'resources', 'completed')
     except Exception as error:

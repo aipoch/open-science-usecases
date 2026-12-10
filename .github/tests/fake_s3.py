@@ -105,14 +105,23 @@ if args[:2] == ['cloudfront', 'wait']:
     assert args[2] == 'invalidation-completed', args
     sys.exit(0)
 if args[:2] == ['s3', 'rm']:
-    assert args[3:] == ['--recursive', '--only-show-errors'], args
+    assert args[3:] in (['--recursive', '--only-show-errors'],
+                        ['--recursive', '--only-show-errors', '--exclude', 'manifest.json']), args
     assert args[2].endswith('/extracted/'), args
     uri = urlsplit(args[2]); path = root / uri.netloc / uri.path.lstrip('/')
-    if path.exists():
+    if path.exists() and '--exclude' in args:
+        for child in path.iterdir():
+            if child.name != 'manifest.json':
+                if child.is_dir():
+                    shutil.rmtree(child)
+                else:
+                    child.unlink()
+    elif path.exists():
         shutil.rmtree(path)
     sys.exit(0)
 assert args[:2] == ['s3', 'cp'] and args[4] == '--only-show-errors', args
-uri = urlsplit(args[3]); key = uri.netloc + '/' + uri.path.lstrip('/')
+assert args[3].startswith('s3://'), args
+key = args[3].removeprefix('s3://')  # SDK/CLI keys contain literal # and %.
 path = root / key
 path.parent.mkdir(parents=True, exist_ok=True)
 path.write_bytes(Path(args[2]).read_bytes())
