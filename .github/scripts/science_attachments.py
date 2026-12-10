@@ -1,5 +1,5 @@
 """Validate the independent Science attachment index and describe its published objects."""
-from datetime import datetime
+from datetime import date
 import mimetypes
 import re
 import unicodedata
@@ -12,19 +12,22 @@ FOLDERS_FEATURE = 'attachment-folders-v1'
 CAPACITY_FEATURE = 'attachment-capacity-v1'
 ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE)
 NOTE_FILENAME = 'introduction.md'
-LEGACY_NOTE_FILENAME = 'attachment.md'
 MAX_RESOURCE_FILES = 50
 MAX_ORDINARY_FILES = 100
 MAX_ATTACHMENT_FILES = MAX_ORDINARY_FILES + MAX_RESOURCE_FILES
 LEGACY_ORDINARY_FILES = 50
 MAX_FOLDER_LEVELS = 4
-GIB = 1024 ** 3
+MAX_ATTACHMENT_FILE_BYTES = 10 * 1024 ** 3
+MAX_SAFE_INTEGER = 2 ** 53 - 1
 SHA256 = re.compile(r'[a-f0-9]{64}')
 PORTABLE_FORBIDDEN = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f-\x9f]')
 DEVICE = re.compile(r'(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)', re.I)
 CATEGORY = re.compile(r'cat_[a-zA-Z0-9-]+')
 FILE = re.compile(r'att_[a-zA-Z0-9-]+')
-TIMESTAMP = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)')
+TIMESTAMP = re.compile(
+    r'\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?'
+    r'(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)', re.ASCII
+)
 
 
 def require(condition, message):
@@ -41,13 +44,22 @@ def attachment_key(value):
 
 
 def text(value, limit=None):
-    return isinstance(value, str) and bool(value) and (limit is None or len(value.encode('utf-16-le')) <= 2 * limit)
+    return isinstance(value, str) and bool(value) and (limit is None or len(value) <= limit)
+
+
+def integer(value, minimum=0, maximum=MAX_SAFE_INTEGER):
+    return (type(value) in (int, float) and minimum <= value <= maximum
+            and (type(value) is int or value.is_integer()))
 
 
 def timestamp(value):
     require(matches(TIMESTAMP, value), 'Invalid attachment timestamp')
-    # Accept the timezone offset forms used by the desktop schema.
-    datetime.fromisoformat(value)
+    # Python has no year zero. Both years 0000 and 2000 are leap years in the native calendar.
+    day = value[:10]
+    try:
+        date.fromisoformat('2000' + day[4:] if day.startswith('0000') else day)
+    except ValueError as error:
+        raise ValueError('Invalid attachment timestamp') from error
 
 
 def unique(values, label):
@@ -62,9 +74,8 @@ def resource_key(value):
 
 
 def validate_index(index, features):
-    require(isinstance(index, dict) and type(index.get('schemaVersion')) is int
-            and index['schemaVersion'] == 1 and type(index.get('revision')) is int
-            and 0 < index['revision'] < 2 ** 53 and text(index.get('projectId'))
+    require(isinstance(index, dict) and integer(index.get('schemaVersion'), 1, 1)
+            and integer(index.get('revision'), 1) and text(index.get('projectId'))
             and text(index.get('sessionId')), 'Unsupported attachment index')
     categories, files, refs = index.get('categories'), index.get('files'), index.get('resourceReferences', [])
     require(isinstance(categories, list) and len(categories) <= 50 and isinstance(files, list)
@@ -78,7 +89,7 @@ def validate_index(index, features):
         category_id = category['id']
         require(category_id not in parent_ids, 'Duplicate attachment category ID')
         name = category.get('name')
-        require(isinstance(name, str) and 0 < len(name) <= 64 and name == name.strip()
+        require(text(name, 64) and name == name.strip().strip('\ufeff')
                 and not re.search(r'[\x00-\x1f\x7f-\x9f]', name), 'Invalid attachment category name')
         timestamp(category.get('createdAt'))
         parent_id = category.get('parentId')
@@ -94,16 +105,12 @@ def validate_index(index, features):
             parent_id = parent_ids[parent_id]
         require(parent_id is None, 'Invalid attachment folder depth or cycle')
     require(any(parent_ids.values()) == (FOLDERS_FEATURE in features), 'Invalid attachment folder feature')
-    legacy_note = any(isinstance(file, dict) and file.get('name') == LEGACY_NOTE_FILENAME
-                      and 'categoryId' in file and file['categoryId'] is None and 'resource' not in file
-                      for file in files)
-    note_name = LEGACY_NOTE_FILENAME if legacy_note else NOTE_FILENAME
     resources = [resource_key(ref) for ref in refs]
     file_ids, names = [], []
     for file in files:
         require(isinstance(file, dict) and matches(FILE, file.get('id'))
                 and text(file.get('originalName')) and text(file.get('mimeType'))
-                and type(file.get('size')) is int and 0 <= file['size'] <= 10 * GIB
+                and integer(file.get('size'), maximum=MAX_ATTACHMENT_FILE_BYTES)
                 and matches(SHA256, file.get('sha256')) and 'categoryId' in file,
                 'Invalid attachment file')
         name = file.get('name')
@@ -111,18 +118,18 @@ def validate_index(index, features):
                 and not DEVICE.match(name) and not name.endswith((' ', '.')) and not name.startswith('.')
                 and unicodedata.is_normalized('NFC', name) and len(name.encode()) <= 255
                 and attachment_key(name) != 'attachment.json'
-                and (attachment_key(name) != note_name or name == note_name),
+                and (attachment_key(name) != NOTE_FILENAME or name == NOTE_FILENAME),
                 f'Invalid attachment name: {name!r}')
         category_id = file['categoryId']
         require(category_id is None or (matches(CATEGORY, category_id) and category_id in parent_ids
-                                        and name != note_name),
+                                        and name != NOTE_FILENAME),
                 'Invalid attachment category association')
         timestamp(file.get('addedAt'))
         if 'updatedAt' in file:
             timestamp(file['updatedAt'])
         if 'resource' in file:
             resources.append(resource_key(file['resource']))
-            require(category_id is None and name != note_name, 'Resource cannot be categorized or used as the note')
+            require(category_id is None and name != NOTE_FILENAME, 'Resource cannot be categorized or used as the note')
         if 'resourceContentSha256' in file:
             require(matches(SHA256, file['resourceContentSha256']), 'Invalid attachment resource content checksum')
         if 'wholeSpecialistPackage' in file:

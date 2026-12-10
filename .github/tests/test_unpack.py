@@ -131,11 +131,8 @@ class UnpackTests(unittest.TestCase):
         self.assertIn({'path': path, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}, verified)
 
     def test_attachment_schema_features_and_entity_set_are_checked_on_both_passes(self):
-        sample = ATTACHMENT_FIXTURES / 'v1.science'
-        with tarfile.open(sample) as archive:
-            base = {m.name: archive.extractfile(m).read() for m in archive if m.isfile()}
-        manifest = json.loads(base.pop('manifest.json'))
-        path = 'attachment/attachment.json'
+        base, manifest, index = self.attachment_members()
+        path = ATTACHMENT_INDEX
         def reject(files, *, features=manifest['requiredFeatures'], inventory=manifest['inventory'], extra=()):
             self.package.write_bytes(archive_bytes(files, inventory, features=features, extra=extra,
                                                   source=manifest['source']))
@@ -144,7 +141,6 @@ class UnpackTests(unittest.TestCase):
                     unpack(self.package, self.output, verify_only=audit)
                 self.assertEqual(list(self.output.iterdir()), [])
 
-        index = json.loads(base[path])
         # Unknown extension fields are preserved verbatim, so their JSON must be portable too.
         reject({**base, path: json.dumps({**index, 'measurement': float('nan')}).encode()})
         note, csv, *others = index['files']
@@ -172,19 +168,8 @@ class UnpackTests(unittest.TestCase):
         reject(base, inventory=[*manifest['inventory'],
                declaration('attachment/fields.txt', base['attachment/fields.txt'])])
 
-    def test_legacy_attachment_packages_preserve_note_and_index(self):
-        for name in ('v1.science', 'v2.science'):
-            with self.subTest(name=name):
-                package = ATTACHMENT_FIXTURES / name
-                output = self.root / name
-                output.mkdir()
-                unpack(package, output)
-                with tarfile.open(package) as archive:
-                    for member in ('attachment/attachment.md', ATTACHMENT_INDEX):
-                        self.assertEqual((output / member).read_bytes(), archive.extractfile(member).read())
-
-    def attachment_members(self, name='canonical-v1.science'):
-        with tarfile.open(ATTACHMENT_FIXTURES / name) as archive:
+    def attachment_members(self):
+        with tarfile.open(ATTACHMENT_FIXTURES / 'canonical-v1.science') as archive:
             files = {member.name: archive.extractfile(member).read() for member in archive if member.isfile()}
         manifest = json.loads(files.pop('manifest.json'))
         return files, manifest, json.loads(files[ATTACHMENT_INDEX])
@@ -193,6 +178,7 @@ class UnpackTests(unittest.TestCase):
         files, manifest, _ = self.attachment_members()
         feature_cases = (
             (['attachment', 'attachment-resources-v1'], 'folder'),
+            (['attachment', 'attachment-folders-v1'], 'resource'),
             ([*manifest['requiredFeatures'], 'attachment-capacity-v1'], 'capacity'),
         )
         for features, reason in feature_cases:
@@ -250,6 +236,29 @@ class UnpackTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'identity'):
                 unpack(self.package, self.output, verify_only=audit)
 
+    def test_agreeing_attachment_identities_must_have_the_native_source_format(self):
+        for source_field, session_field, value in (
+            ('projectId', 'projectId', 'project with spaces'),
+            ('sessionId', 'id', '.session'),
+            ('sessionId', 'id', 'a' * 201),
+        ):
+            with self.subTest(field=source_field, value=value):
+                files, manifest, index = self.attachment_members()
+                session = json.loads(files['session.json'])
+                session['session'][session_field] = index[source_field] = value
+                files['session.json'] = json.dumps(session).encode()
+                files[ATTACHMENT_INDEX] = json.dumps(index).encode()
+                inventory = [entry if entry['path'] != 'session.json' else
+                             declaration('session.json', files['session.json'])
+                             for entry in manifest['inventory']]
+                self.package.write_bytes(archive_bytes(files, inventory, features=manifest['requiredFeatures'],
+                                                       source={**manifest['source'], source_field: value}))
+                for audit in (False, True):
+                    output = Path(tempfile.mkdtemp(dir=self.root))
+                    with self.assertRaisesRegex(ValueError, 'Invalid package attachment source identity'):
+                        unpack(self.package, output, verify_only=audit)
+                    self.assertEqual(list(output.iterdir()), [])
+
     def test_attachment_names_follow_desktop_note_and_unicode_rules(self):
         files, manifest, index = self.attachment_members()
         note, csv, other = index['files'][:3]
@@ -274,53 +283,86 @@ class UnpackTests(unittest.TestCase):
             for name in paths:
                 self.assertEqual((self.output / name).read_bytes(), files[name])
 
-    def test_only_an_explicit_legacy_note_allows_other_uses_of_introduction_name(self):
-        cases = (
-            ('v1.science', 'Introduction.MD', True),
-            ('v1.science', 'introduction.md', True),
-            ('v1.science', 'Introduction.MD', False),
-            ('v1.science', 'introduction.md', False),
-            ('canonical-v1.science', 'Introduction.MD', True),
-            ('canonical-v1.science', 'Introduction.MD', False),
-        )
-        for sample, name, legacy in cases:
-            with self.subTest(sample=sample, name=name, legacy=legacy):
-                files, manifest, index = self.attachment_members(sample)
-                note = index['files'][0]
-                ordinary = index['files'][2] if legacy else note
-                if legacy and sample == 'canonical-v1.science':
-                    files['attachment/attachment.md'] = files.pop('attachment/' + note['name'])
-                    note.update(name='attachment.md', originalName='attachment.md')
-                data = files.pop('attachment/' + ordinary['name'])
-                files['attachment/' + name] = data
-                ordinary.update(name=name, originalName=name, categoryId='cat_data')
+    def test_attached_markdown_never_changes_the_reserved_introduction_name(self):
+        for name in ('Introduction.MD', 'introduction.md'):
+            with self.subTest(name=name):
+                files, manifest, index = self.attachment_members()
+                note, _, ordinary = index['files'][:3]
+                files['attachment/attachment.md'] = files.pop('attachment/' + note['name'])
+                note['name'] = 'attachment.md'
+                files['attachment/' + name] = files.pop('attachment/' + ordinary['name'])
+                ordinary.update(name=name, categoryId='cat_data')
                 files[ATTACHMENT_INDEX] = json.dumps(index).encode()
                 self.package.write_bytes(archive_bytes(files, manifest['inventory'],
                                                        features=manifest['requiredFeatures'],
                                                        source=manifest['source']))
-                if legacy:
-                    inventory = unpack(self.package, self.output, verify_only=True)
-                    self.assertIn('attachment/' + name, {row['path'] for row in inventory})
-                else:
+                for audit in (False, True):
                     with self.assertRaisesRegex(ValueError, 'Invalid attachment (name|category association)'):
-                        unpack(self.package, self.output, verify_only=True)
+                        unpack(self.package, self.output, verify_only=audit)
+                    self.assertEqual(list(self.output.iterdir()), [])
 
-    def test_categorized_attachment_md_does_not_select_legacy_note_rules(self):
+    def test_attachment_timestamps_match_the_native_offset_datetime(self):
+        for timestamp in ('2026-03-04T12:30Z', '2026-03-04T12:30:00+0100', '2026-03-04T12:30:00+00:60',
+                          '2026-03-04T12:30:00+24:00', '2026-02-29T12:30:00Z', '2026-03-04T１２:30:00Z'):
+            with self.subTest(timestamp=timestamp):
+                files, manifest, index = self.attachment_members()
+                index['files'][0]['updatedAt'] = timestamp
+                files[ATTACHMENT_INDEX] = json.dumps(index).encode()
+                self.package.write_bytes(archive_bytes(files, manifest['inventory'],
+                                                       features=manifest['requiredFeatures'],
+                                                       source=manifest['source']))
+                with self.assertRaisesRegex(ValueError, 'Invalid attachment timestamp'):
+                    unpack(self.package, self.output, verify_only=True)
+
+    def test_attachment_index_uses_native_json_numbers_and_string_validation(self):
         files, manifest, index = self.attachment_members()
-        note, _, other = index['files'][:3]
-        files['attachment/attachment.md'] = files.pop('attachment/' + other['name'])
-        other.update(name='attachment.md', originalName='attachment.md', categoryId='cat_data')
-        files['attachment/Introduction.MD'] = files.pop('attachment/' + note['name'])
-        note.update(name='Introduction.MD', originalName='Introduction.MD')
+        index['revision'] = float(index['revision'])
+        index['files'][0]['size'] = float(index['files'][0]['size'])
+        index['files'][0]['updatedAt'] = '0000-02-29T12:30:00.1234567+01:00'
         files[ATTACHMENT_INDEX] = json.dumps(index).encode()
         self.package.write_bytes(archive_bytes(files, manifest['inventory'],
                                                features=manifest['requiredFeatures'],
                                                source=manifest['source']))
-        with self.assertRaisesRegex(ValueError, 'Invalid attachment name'):
+        self.assertIn(ATTACHMENT_INDEX, {row['path'] for row in unpack(self.package, self.output, verify_only=True)})
+
+        index['categories'][0]['name'] = '\ufeff' + index['categories'][0]['name']
+        files[ATTACHMENT_INDEX] = json.dumps(index).encode()
+        self.package.write_bytes(archive_bytes(files, manifest['inventory'],
+                                               features=manifest['requiredFeatures'],
+                                               source=manifest['source']))
+        with self.assertRaisesRegex(ValueError, 'Invalid attachment category name'):
             unpack(self.package, self.output, verify_only=True)
 
+    def test_attachment_resource_length_counts_unicode_characters(self):
+        files, manifest, index = self.attachment_members()
+        for length in (512, 513):
+            with self.subTest(length=length):
+                index['resourceReferences'] = [{'kind': 'skill', 'id': '😃' * length, 'name': '😃' * length}]
+                files[ATTACHMENT_INDEX] = json.dumps(index).encode()
+                self.package.write_bytes(archive_bytes(files, manifest['inventory'],
+                                                       features=manifest['requiredFeatures'],
+                                                       source=manifest['source']))
+                if length == 512:
+                    unpack(self.package, self.output, verify_only=True)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'Invalid attachment resource'):
+                        unpack(self.package, self.output, verify_only=True)
+
+    def test_attachment_markdown_is_restored_as_an_ordinary_file(self):
+        files, manifest, index = self.attachment_members()
+        other = index['files'][2]
+        files['attachment/attachment.md'] = files.pop('attachment/' + other['name'])
+        other.update(name='attachment.md', originalName='attachment.md', categoryId='cat_data')
+        files[ATTACHMENT_INDEX] = json.dumps(index).encode()
+        self.package.write_bytes(archive_bytes(files, manifest['inventory'],
+                                               features=manifest['requiredFeatures'],
+                                               source=manifest['source']))
+        unpack(self.package, self.output)
+        for path in ('attachment/introduction.md', 'attachment/attachment.md', ATTACHMENT_INDEX):
+            self.assertEqual((self.output / path).read_bytes(), files[path])
+
     def test_attachment_names_must_use_nfc(self):
-        files, manifest, index = self.attachment_members('v1.science')
+        files, manifest, index = self.attachment_members()
         row = index['files'][1]
         name = 'Cafe\u0301.csv'
         files['attachment/' + name] = files.pop('attachment/' + row['name'])
@@ -370,6 +412,19 @@ class UnpackTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Unsupported package features'):
                     unpack(self.package, self.output, verify_only=verify_only)
                 self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_native_features_outside_the_publishing_subset_are_rejected(self):
+        files, manifest, _ = self.attachment_members()
+        for feature in ('scene-video-film', 'web-evidence-v2', 'web-restricted-result-v1',
+                        'web-search-operations-v1'):
+            with self.subTest(feature=feature):
+                self.package.write_bytes(archive_bytes(files, manifest['inventory'],
+                                                       features=[*manifest['requiredFeatures'], feature],
+                                                       source=manifest['source']))
+                for audit in (False, True):
+                    with self.assertRaisesRegex(ValueError, 'Unsupported package features'):
+                        unpack(self.package, self.output, verify_only=audit)
+                    self.assertEqual(list(self.output.iterdir()), [])
 
     def test_duplicate_inventory_requires_content_dedupe_and_distinct_keys(self):
         self.add_object()

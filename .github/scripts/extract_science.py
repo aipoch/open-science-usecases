@@ -21,11 +21,12 @@ from manifest_diff import git
 from publish import extracted_prefix, file_integrity
 from check_structure import read_json
 from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES,
-                                 attachment_key, upload_headers, validate_index)
+                                 MAX_ATTACHMENT_FILE_BYTES, attachment_key, matches, upload_headers, validate_index)
 
 MAX_PACKAGE_BYTES = 256 * 1024 ** 3
 MAX_INVENTORY = 10000
 MAX_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5  # Index and archive metadata.
+SOURCE_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}')
 
 
 class ScienceTarInfo(tarfile.TarInfo):
@@ -45,7 +46,7 @@ def member_limit(name):
         return 8 * 1024 ** 2
     if name == INDEX or (not name.startswith('attachment/') and name.endswith('.json')):
         return 256 * 1024 ** 2
-    return (10 if name.startswith('attachment/') else 32) * 1024 ** 3
+    return MAX_ATTACHMENT_FILE_BYTES if name.startswith('attachment/') else 32 * 1024 ** 3
 
 
 def relative_path(value):
@@ -154,7 +155,7 @@ def unpack(package, output, verify_only=False):
                 or len(manifest['inventory']) > MAX_INVENTORY):
             raise ValueError('Unsupported science package format')
         features = manifest.get('requiredFeatures', [])
-        # Attachments have their own index. The other features share the main inventory.
+        # Only capabilities supported by public replay are eligible for publication.
         if not isinstance(features, list) or any(
                 feature not in ('literature', 'ro-crate', 'content-dedupe', 'research-film',
                                 'log-evidence', 'compute-log-evidence', ATTACHMENT_FEATURE, *ATTACHMENT_SUBFEATURES)
@@ -176,8 +177,11 @@ def unpack(package, output, verify_only=False):
             index = package_json(INDEX)
             files = validate_index(index, features)
             source = manifest.get('source')
+            if (not isinstance(source, dict) or not matches(SOURCE_ID, source.get('projectId'))
+                    or not matches(SOURCE_ID, source.get('sessionId'))):
+                raise ValueError('Invalid package attachment source identity')
             identity = (index['projectId'], index['sessionId'])
-            if (not isinstance(source, dict) or identity != (source.get('projectId'), source.get('sessionId'))
+            if (identity != (source['projectId'], source['sessionId'])
                     or identity != (session['session'].get('projectId'), session['session'].get('id'))):
                 raise ValueError('Package attachment identity differs from manifest or session')
             destinations[INDEX] = [(INDEX, None)]
