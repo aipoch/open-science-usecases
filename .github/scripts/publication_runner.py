@@ -1,5 +1,6 @@
 """Bounded case workers; only the coordinator may commit the shared index."""
 import copy
+import os
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 import subprocess
 import threading
@@ -9,7 +10,7 @@ from check_structure import source_errors, validate_head_size
 from publication_steps import (Reporter, encoded, digest, print_plan, write_artifacts,
                                step_directory, atomic_json, checkpoint_entries)
 from video_resources import changed_videos, validate_video
-from science_attachments import INDEX, is_attachment_key
+from science_attachments import INDEX, NOTE_NAMES, is_attachment_key
 
 
 def step_names(step):
@@ -95,7 +96,7 @@ def upload_files(root, files, s3, step, state, reporter, workers, stop):
 
 
 def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, prepare_cases):
-    from publish import scope_plan, prepare_resources, validate_prepared
+    from publish import matching_head, scope_plan, prepare_resources, validate_prepared
     from extract_science import expand_plan
     started = time.monotonic()
     phase = 'preparation' if prepare_cases else 'files'
@@ -137,6 +138,7 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
         packages = {package['name'] for package in step['packages']}
         # Dependent catalog groups retain case-by-case cleanup and one manifest commit.
         for name, files in by_case.items():
+            phase = 'files'
             if stop.is_set():
                 raise RuntimeError('Publication stopped before case writes')
             if name not in packages:
@@ -157,6 +159,17 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
                 else:
                     ordinary.append(pair)
 
+            phase = 'clear_introduction'
+            prefix = name + '/attachment/'
+            retained = {item['key'] for item, _ in attachments}
+            # Remember the old objects before changing discovery, under the workflow lock.
+            stale = {key: etag for key, etag in s3.list_etags(prefix).items()
+                     if key.removeprefix(prefix).lower() in NOTE_NAMES and key not in retained}
+            # A queued historical event can prepare a fresh plan against a newer accepted case.
+            # Compare under the workflow lock before its first write to this case.
+            if stale and source_plan['after'] != os.environ.get('PUBLICATION_MAIN_TIP', source_plan['after']):
+                raise ValueError('A newer main revision owns introduction cleanup; dispatch current main')
+            phase = 'files'
             if attachments:
                 upload_files(root, attachments, s3, step, state, reporter, workers, stop)
             reporter.event(step, 'clear_extracted', 'uploading', name=name)
@@ -165,6 +178,17 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
             upload_files(root, ordinary, s3, step, state, reporter, workers, stop)
             # The prior discovery document remains readable even when the new package drops attachments.
             upload_files(root, index + discovery, s3, step, state, reporter, 1, stop)
+            if stale:
+                phase = 'clear_introduction'
+                reporter.event(step, phase, 'uploading', name=name, keys=sorted(stale))
+                for item, _ in index + discovery:
+                    if not matching_head(s3.head(item['key']), item):
+                        raise ValueError('Publication changed before introduction cleanup: ' + item['key'])
+                for key, etag in stale.items():
+                    if stop.is_set():
+                        raise RuntimeError('Publication stopped before introduction cleanup')
+                    s3.delete_if_match(key, etag)
+                reporter.event(step, phase, 'completed', name=name)
         reporter.update(state, status='ready')
         reporter.event(step, 'resources', 'completed')
     except Exception as error:

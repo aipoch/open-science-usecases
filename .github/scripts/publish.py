@@ -260,6 +260,23 @@ class S3:
         if not matching_head(self.head(key), {'bytes': size, 'sha256': checksum.lower()}):
             raise ValueError('Uploaded object metadata mismatch: ' + key)
 
+    def list_etags(self, prefix):
+        if self.client is None:
+            self.enable_transfers()
+        pages = self.client.get_paginator('list_objects_v2').paginate(
+            Bucket=self.bucket, Prefix=self.object_key(prefix))
+        return {item['Key'].removeprefix(self.object_key('')): item['ETag']
+                for page in pages for item in page.get('Contents', [])}
+
+    def delete_if_match(self, key, etag):
+        from botocore.exceptions import ClientError
+        if not isinstance(etag, str) or len(etag) < 3 or not (etag.startswith('"') and etag.endswith('"')):
+            raise ValueError('Missing object ETag for conditional delete: ' + key)
+        try:
+            self.client.delete_object(Bucket=self.bucket, Key=self.object_key(key), IfMatch=etag)
+        except ClientError as error:
+            raise ValueError('Conditional delete failed for ' + key + ': ' + str(error)) from error
+
     def object_key(self, key):
         prefix = self.manifest_key.removesuffix('manifest.json')
         return prefix + key

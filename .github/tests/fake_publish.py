@@ -29,6 +29,17 @@ class CommandS3(publish.S3):
             raise ValueError('Cannot HEAD target S3 object: ' + result.stderr.strip())
         return json.loads(result.stdout)
 
+    def list_etags(self, prefix):
+        result = subprocess.run(['aws', 's3api', 'list-objects-v2', '--bucket', self.bucket,
+                                 '--prefix', self.object_key(prefix), '--output', 'json'],
+                                capture_output=True, text=True, check=True)
+        return {item['Key'].removeprefix(self.object_key('')): item['ETag']
+                for item in json.loads(result.stdout).get('Contents', [])}
+
+    def delete_if_match(self, key, etag):
+        subprocess.run(['aws', 's3api', 'delete-object', '--bucket', self.bucket,
+                        '--key', self.object_key(key), '--if-match', etag], check=True)
+
 
 if __name__ == '__main__':
     publish.S3 = CommandS3

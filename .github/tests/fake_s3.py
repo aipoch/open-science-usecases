@@ -68,6 +68,25 @@ if args[:2] == ['s3api', 'head-object']:
         print('An error occurred (' + error + ') when calling the HeadObject operation', file=sys.stderr)
         sys.exit(254)
     emit({'ContentLength': path.stat().st_size + int(bool(os.environ.get('FAKE_S3_BAD_HEAD'))), 'Metadata': metadata(key)})
+    if os.environ.get('FAKE_S3_REPLACE_AFTER_HEAD') == option('--key'):
+        path.write_bytes(b'concurrently replaced')
+    sys.exit(0)
+if args[:2] == ['s3api', 'list-objects-v2']:
+    bucket = root / option('--bucket')
+    prefix = option('--prefix')
+    parent = bucket / prefix if prefix.endswith('/') else (bucket / prefix).parent
+    emit({'Contents': [{'Key': str(path.relative_to(bucket)), 'ETag': etag(path)}
+                       for path in sorted(parent.iterdir()) if path.is_file()
+                       and str(path.relative_to(bucket)).startswith(prefix)] if parent.is_dir() else []})
+    sys.exit(0)
+if args[:2] == ['s3api', 'delete-object']:
+    path = root / option('--bucket') / option('--key')
+    if os.environ.get('FAKE_S3_REPLACE_ON_DELETE') == option('--key'):
+        path.write_bytes(b'concurrently replaced')
+    if path.exists() and etag(path) != option('--if-match'):
+        print('PreconditionFailed', file=sys.stderr)
+        sys.exit(254)
+    path.unlink(missing_ok=True)
     sys.exit(0)
 if args[:2] == ['s3api', 'put-object']:
     key = option('--bucket') + '/' + option('--key')

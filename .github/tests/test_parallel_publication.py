@@ -34,6 +34,10 @@ class MemoryS3:
         value = self.objects.get(key)
         return {'ContentLength': len(value), 'Metadata': {'sha256': hashlib.sha256(value).hexdigest()}} if value is not None else None
 
+    def list_etags(self, prefix):
+        return {key: '"' + hashlib.md5(value).hexdigest() + '"'
+                for key, value in self.objects.copy().items() if key.startswith(prefix)}
+
     def clear_extracted(self, name):
         with self.lock:
             self.cleared.append(name)
