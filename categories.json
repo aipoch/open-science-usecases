@@ -757,6 +757,11 @@
       "title": "MiniMax M4: Claims, Evidence, and the Compute-Constraint Frontier",
       "name": "minimax-m4-claims-evidence-and-the-compute-constraint-frontier",
       "category": "AI Research"
+    },
+    {
+      "title": "Neuralese: What Does Microsoft’s AI-Agent Warning Actually Show?",
+      "name": "neuralese-what-does-microsoft-s-ai-agent-warning-actually-show",
+      "category": "AI Research"
     }
   ]
 }

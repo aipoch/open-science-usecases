@@ -1,5 +1,32 @@
 [
   {
+    "title": "Neuralese: What Does Microsoft’s AI-Agent Warning Actually Show?",
+    "name": "neuralese-what-does-microsoft-s-ai-agent-warning-actually-show",
+    "catalog": "AI Research",
+    "catalog_name": "ai-research",
+    "cover": {
+      "file_name": "Neuralese - What Does Microsoft’s AI-Agent Warning Actually Show.png",
+      "path": "AI Research/Neuralese - What Does Microsoft’s AI-Agent Warning Actually Show/Neuralese - What Does Microsoft’s AI-Agent Warning Actually Show.png",
+      "bytes": 568847,
+      "sha256": "c76089ba94bab62b67e55a0c8880f9bcfb9fd3eb0661ea4b88fb4aa9d53ce6c4",
+      "release_url": ""
+    },
+    "case": {
+      "file_name": "Neuralese---What-Does-Microsoft’s-AI-Agent-Warning-Actually-Show.science",
+      "path": "AI Research/Neuralese - What Does Microsoft’s AI-Agent Warning Actually Show/Neuralese---What-Does-Microsoft’s-AI-Agent-Warning-Actually-Show.science",
+      "bytes": 29897520,
+      "sha256": "b9081e18c44b234eccbf43ba5115fabc8ead26410dd6daa4eef4f64892ac0878",
+      "release_url": "https://huggingface.co/datasets/AIPOCH-AI/open-science-usecases/resolve/00899373ad281a50d59cc291f86fd8df26160df0/AI%20Research/Neuralese%20-%20What%20Does%20Microsoft%E2%80%99s%20AI-Agent%20Warning%20Actually%20Show/Neuralese---What-Does-Microsoft%E2%80%99s-AI-Agent-Warning-Actually-Show.science"
+    },
+    "introduction": {
+      "file_name": "Neuralese - What Does Microsoft’s AI-Agent Warning Actually Show.md",
+      "path": "AI Research/Neuralese - What Does Microsoft’s AI-Agent Warning Actually Show/Neuralese - What Does Microsoft’s AI-Agent Warning Actually Show.md",
+      "bytes": 13456,
+      "sha256": "7cee9b865520d32c8f493f0fef31606aa0296ddbe74ed48cd74d05b1257ed031",
+      "release_url": ""
+    }
+  },
+  {
     "title": "MiniMax M4: Claims, Evidence, and the Compute-Constraint Frontier",
     "name": "minimax-m4-claims-evidence-and-the-compute-constraint-frontier",
     "catalog": "AI Research",
@@ -3270,6 +3297,11 @@
       "bytes": 3179,
       "sha256": "6992e6d07fa3e648c345c470c891648b21fa04205ced573a6e3522bf74541951",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=qzKYf7prYyw",
+      "file_name": "MiMo-V2.6 Pro vs. Flash: Is More RL Spending Worth It? | Open-Science Web Demo"
     }
   },
   {
@@ -3351,6 +3383,11 @@
       "bytes": 3775,
       "sha256": "8e4cf720b691a0966e536e3443851964d7eb7c9cc2b6f1163016fe4c829cf9ce",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=vQFWDRfylII",
+      "file_name": "Run JEV Through 1,000 Hands of Texas Hold'em | Open-Science Web Demo"
     }
   },
   {
@@ -3459,6 +3496,11 @@
       "bytes": 2887,
       "sha256": "f26cc73fe08c0101cdecdfcaeb74d10af2f52e75fb3fffa784f8558647bb787c",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=lsA1LBuvvMg",
+      "file_name": "Where Do AlphaFold Protein Structures Lose Confidence? | Open-Science Web Demo"
     }
   },
   {
@@ -3513,6 +3555,11 @@
       "bytes": 3030,
       "sha256": "c1760bba9ada93d67e0750212232e5340839aa5c2824c3c1548350ec836877c3",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=feP919AJob0",
+      "file_name": "Will 10× Cheaper AI Increase Total Spending? | Open-Science Web Demo"
     }
   },
   {
@@ -3540,6 +3587,11 @@
       "bytes": 3856,
       "sha256": "2189d1f0f12350cc9411ef401b35a3d6d1802a9b3451f1e2fa3be5061b9612a6",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=u9ZemFn94VM",
+      "file_name": "Will AI Overrefund or Underrefund? | Open-Science Web Demo"
     }
   },
   {
@@ -3567,6 +3619,11 @@
       "bytes": 3169,
       "sha256": "4a99fbdb3235829a9350ad122fb925f8b086e5e8c356a2d65187c669dc2faba5",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=3gP2nTCJenw",
+      "file_name": "Would an AI Keep Cooperating? | Open-Science Web Demo"
     }
   },
   {
@@ -3594,6 +3651,11 @@
       "bytes": 10383,
       "sha256": "a375f96c8e2c71d155f1d8a19540bcad87d2cc87455fd9602723050c411f803c",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=3Z6NWaPxI5E",
+      "file_name": "Revised AI Papers: Did the Main Claim Change? | Open-Science Web Demo"
     }
   },
   {
@@ -4024,6 +4086,11 @@
       "bytes": 2615,
       "sha256": "c06ce0601b663068bf9f5278940eb1e592f9bfe2cbb495c3af55495fe25f265b",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=rhKMgnpiEwM",
+      "file_name": "Open AI Models: What Can You Actually Download? | Open-Science Web Demo"
     }
   },
   {
@@ -4051,6 +4118,11 @@
       "bytes": 4342,
       "sha256": "56199c6aa3424b775da156ffa262601c38eeae9d1282bf31fd06bcc4df3833cd",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=tlePlvmRwb8",
+      "file_name": "How Much Memory Does a Trillion-Parameter AI Need? | Open-Science Web Demo"
     }
   },
   {
@@ -4078,6 +4150,11 @@
       "bytes": 2595,
       "sha256": "0595b0133109b0eec667bf62e555d32483200dbedfefddbf0b1f99e6d99e0335",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=_W_Q7jHf-uQ",
+      "file_name": "Can One Extra Token Make AI Cost 5× as Much? | Open-Science Web Demo"
     }
   },
   {
@@ -4137,6 +4214,11 @@
       "bytes": 2940,
       "sha256": "9832dd448d94fb86ecea83765996472a5165d3e7ed30c3dbb396ba325eb7d92a",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=eB7TxNkVIx8",
+      "file_name": "Can AI Spot the Errors in a Spreadsheet? | Open-Science Web Demo"
     }
   },
   {
