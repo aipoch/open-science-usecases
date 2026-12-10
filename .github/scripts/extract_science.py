@@ -20,11 +20,12 @@ from urllib.request import urlopen
 from manifest_diff import git
 from publish import extracted_prefix, file_integrity
 from check_structure import read_json
-from science_attachments import INDEX, RESOURCE_FEATURE, upload_headers, validate_index
+from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES,
+                                 attachment_key, upload_headers, validate_index)
 
 MAX_PACKAGE_BYTES = 256 * 1024 ** 3
 MAX_INVENTORY = 10000
-MAX_MEMBERS = MAX_INVENTORY + 105  # Attachment files, index and archive metadata.
+MAX_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5  # Index and archive metadata.
 
 
 class ScienceTarInfo(tarfile.TarInfo):
@@ -72,7 +73,8 @@ def check_layout(entries):
         for length in range(1, len(parts) + 1):
             name = '/'.join(parts[:length])
             directory = length < len(parts) or is_directory
-            portable = unicodedata.normalize('NFC', name).casefold()
+            portable = (attachment_key(name) if name.startswith('attachment/')
+                        else unicodedata.normalize('NFC', name).casefold())
             previous = nodes.get(portable)
             if previous is not None and previous != (name, directory):
                 raise ValueError('Portable path collision or file/directory conflict: ' + path)
@@ -155,7 +157,7 @@ def unpack(package, output, verify_only=False):
         # Attachments have their own index. The other features share the main inventory.
         if not isinstance(features, list) or any(
                 feature not in ('literature', 'ro-crate', 'content-dedupe', 'research-film',
-                                'log-evidence', 'compute-log-evidence', 'attachment', RESOURCE_FEATURE)
+                                'log-evidence', 'compute-log-evidence', ATTACHMENT_FEATURE, *ATTACHMENT_SUBFEATURES)
                 for feature in features):
             raise ValueError('Unsupported package features')
         session = package_json('session.json')
@@ -166,20 +168,26 @@ def unpack(package, output, verify_only=False):
 
         destinations = {'manifest.json': [('manifest.json', None)]}
         attachment_members = [m for m in members if m.name.split('/')[0].casefold() == 'attachment']
-        if bool(attachment_members) != ('attachment' in features):
+        if bool(attachment_members) != (ATTACHMENT_FEATURE in features):
             raise ValueError('Invalid package attachment declaration')
         if attachment_members:
             if any(m.isdir() and m.name != 'attachment' for m in attachment_members):
                 raise ValueError('Unexpected attachment subdirectory')
-            files = validate_index(package_json(INDEX), features)
+            index = package_json(INDEX)
+            files = validate_index(index, features)
+            source = manifest.get('source')
+            identity = (index['projectId'], index['sessionId'])
+            if (not isinstance(source, dict) or identity != (source.get('projectId'), source.get('sessionId'))
+                    or identity != (session['session'].get('projectId'), session['session'].get('id'))):
+                raise ValueError('Package attachment identity differs from manifest or session')
             destinations[INDEX] = [(INDEX, None)]
             for file in files:
                 path = 'attachment/' + file['name']
                 if path not in by_name or by_name[path].size != file['size']:
                     raise ValueError('Missing or incorrectly sized attachment: ' + path)
                 destinations[path] = [(path, (file['size'], file['sha256']))]
-        elif RESOURCE_FEATURE in features:
-            raise ValueError('Resource feature requires attachment index')
+        elif any(feature in features for feature in ATTACHMENT_SUBFEATURES):
+            raise ValueError('Package attachment features require an attachment index')
         declared = {}
         for item in manifest['inventory']:
             if not isinstance(item, dict):
@@ -244,7 +252,11 @@ def unpack(package, output, verify_only=False):
                     target.parent.mkdir(parents=True, exist_ok=True)
                     if first is None:
                         digest, count = hashlib.sha256(), 0
-                        with archive.extractfile(member) as source, target.open('xb') as destination:
+                        try:
+                            destination = target.open('xb')
+                        except FileExistsError as error:
+                            raise ValueError('Output filesystem cannot represent distinct package paths: ' + key) from error
+                        with destination, archive.extractfile(member) as source:
                             for chunk in iter(lambda: source.read(1024 * 1024), b''):
                                 digest.update(chunk); count += len(chunk); destination.write(chunk)
                         actual = (count, digest.hexdigest())

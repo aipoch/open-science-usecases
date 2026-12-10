@@ -6,7 +6,18 @@ import unicodedata
 from urllib.parse import quote
 
 INDEX = 'attachment/attachment.json'
+ATTACHMENT_FEATURE = 'attachment'
 RESOURCE_FEATURE = 'attachment-resources-v1'
+FOLDERS_FEATURE = 'attachment-folders-v1'
+CAPACITY_FEATURE = 'attachment-capacity-v1'
+ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE)
+NOTE_FILENAME = 'introduction.md'
+LEGACY_NOTE_FILENAME = 'attachment.md'
+MAX_RESOURCE_FILES = 50
+MAX_ORDINARY_FILES = 100
+MAX_ATTACHMENT_FILES = MAX_ORDINARY_FILES + MAX_RESOURCE_FILES
+LEGACY_ORDINARY_FILES = 50
+MAX_FOLDER_LEVELS = 4
 GIB = 1024 ** 3
 SHA256 = re.compile(r'[a-f0-9]{64}')
 PORTABLE_FORBIDDEN = re.compile(r'[<>:"/\\|?*\x00-\x1f\x7f-\x9f]')
@@ -57,20 +68,36 @@ def validate_index(index, features):
             and text(index.get('sessionId')), 'Unsupported attachment index')
     categories, files, refs = index.get('categories'), index.get('files'), index.get('resourceReferences', [])
     require(isinstance(categories, list) and len(categories) <= 50 and isinstance(files, list)
-            and len(files) <= 100 and isinstance(refs, list) and len(refs) <= 50
+            and len(files) <= MAX_ATTACHMENT_FILES and isinstance(refs, list)
+            and len(refs) <= MAX_RESOURCE_FILES
             and (files or refs), 'Invalid or empty attachment index')
-    category_ids, category_names = [], []
+    parent_ids, sibling_names = {}, []
     for category in categories:
         require(isinstance(category, dict) and matches(CATEGORY, category.get('id')),
                 'Invalid attachment category ID')
+        category_id = category['id']
+        require(category_id not in parent_ids, 'Duplicate attachment category ID')
         name = category.get('name')
         require(isinstance(name, str) and 0 < len(name) <= 64 and name == name.strip()
                 and not re.search(r'[\x00-\x1f\x7f-\x9f]', name), 'Invalid attachment category name')
         timestamp(category.get('createdAt'))
-        category_ids.append(category['id'])
-        category_names.append(attachment_key(name))
-    unique(category_ids, 'attachment category ID')
-    unique(category_names, 'attachment category name')
+        parent_id = category.get('parentId')
+        require('parentId' not in category or matches(CATEGORY, parent_id), 'Invalid attachment folder parent')
+        parent_ids[category_id] = parent_id
+        sibling_names.append((parent_id, attachment_key(name)))
+    unique(sibling_names, 'attachment category name among siblings')
+    for parent_id in parent_ids.values():
+        for _ in range(MAX_FOLDER_LEVELS - 1):
+            if parent_id is None:
+                break
+            require(parent_id in parent_ids, 'Invalid attachment folder parent')
+            parent_id = parent_ids[parent_id]
+        require(parent_id is None, 'Invalid attachment folder depth or cycle')
+    require(any(parent_ids.values()) == (FOLDERS_FEATURE in features), 'Invalid attachment folder feature')
+    legacy_note = any(isinstance(file, dict) and file.get('name') == LEGACY_NOTE_FILENAME
+                      and 'categoryId' in file and file['categoryId'] is None and 'resource' not in file
+                      for file in files)
+    note_name = LEGACY_NOTE_FILENAME if legacy_note else NOTE_FILENAME
     resources = [resource_key(ref) for ref in refs]
     file_ids, names = [], []
     for file in files:
@@ -82,19 +109,22 @@ def validate_index(index, features):
         name = file.get('name')
         require(isinstance(name, str) and bool(name) and not PORTABLE_FORBIDDEN.search(name)
                 and not DEVICE.match(name) and not name.endswith((' ', '.')) and not name.startswith('.')
-                and len(unicodedata.normalize('NFC', name).encode()) <= 255
+                and unicodedata.is_normalized('NFC', name) and len(name.encode()) <= 255
                 and attachment_key(name) != 'attachment.json'
-                and (attachment_key(name) != 'attachment.md' or name == 'attachment.md'),
+                and (attachment_key(name) != note_name or name == note_name),
                 f'Invalid attachment name: {name!r}')
         category_id = file['categoryId']
-        require(category_id is None or (category_id in category_ids and name != 'attachment.md'),
+        require(category_id is None or (matches(CATEGORY, category_id) and category_id in parent_ids
+                                        and name != note_name),
                 'Invalid attachment category association')
         timestamp(file.get('addedAt'))
         if 'updatedAt' in file:
             timestamp(file['updatedAt'])
         if 'resource' in file:
             resources.append(resource_key(file['resource']))
-            require(category_id is None and name != 'attachment.md', 'Resource cannot be categorized')
+            require(category_id is None and name != note_name, 'Resource cannot be categorized or used as the note')
+        if 'resourceContentSha256' in file:
+            require(matches(SHA256, file['resourceContentSha256']), 'Invalid attachment resource content checksum')
         if 'wholeSpecialistPackage' in file:
             require(file['wholeSpecialistPackage'] is True and file.get('resource', {}).get('kind') == 'specialist',
                     'Invalid whole Specialist package marker')
@@ -104,7 +134,11 @@ def validate_index(index, features):
     unique(names, 'portable attachment filename')
     unique(resources, 'attachment resource key')
     resource_files = len(resources) - len(refs)
-    require(resource_files <= 50 and len(files) - resource_files <= 50, 'Too many attachment files')
+    ordinary_files = len(files) - resource_files
+    require(resource_files <= MAX_RESOURCE_FILES and ordinary_files <= MAX_ORDINARY_FILES,
+            'Too many attachment files')
+    require((ordinary_files > LEGACY_ORDINARY_FILES) == (CAPACITY_FEATURE in features),
+            'Invalid attachment capacity feature')
     require(bool(resources) == (RESOURCE_FEATURE in features), 'Invalid attachment resource feature')
     return files
 

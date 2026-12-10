@@ -210,18 +210,19 @@ class ExtractionTests(GitFixture):
             [sys.executable, '-B', str(Path(__file__).with_name('fake_publish.py')), '--apply-plan', str(self.plan_file)],
             cwd=self.root, env=env, text=True, capture_output=True)
 
-    def test_attachment_objects_are_verified_and_published_before_discovery(self):
+    def test_canonical_attachment_objects_are_verified_and_published_before_discovery(self):
         self.entry['name'] = 'attachment-demo'
         self.base = self.initial
         fixtures = Path(__file__).with_name('fixtures') / 'attachments'
-        v1 = self.declare((fixtures / 'v1.science').read_bytes())
+        # Both archives were written and read back by Open Science 646d6a99c.
+        v1 = self.declare((fixtures / 'canonical-v1.science').read_bytes())
         self.extract()
         s3, env = self.s3_fixture()
         case = s3 / 'bucket/cases/attachment-demo'
         trace = s3 / 'calls.jsonl'
 
         def verify_objects(version):
-            with tarfile.open(fixtures / (version + '.science')) as archive:
+            with tarfile.open(fixtures / ('canonical-' + version + '.science')) as archive:
                 names = [m.name for m in archive if m.name.startswith('attachment/')]
                 self.assertEqual(len(names), 7)
                 self.assertEqual({p.name for p in (case / 'attachment').iterdir()},
@@ -279,7 +280,7 @@ class ExtractionTests(GitFixture):
 
         self.base = v1
         trace.unlink()
-        self.declare((fixtures / 'v2.science').read_bytes())
+        self.declare((fixtures / 'canonical-v2.science').read_bytes())
         self.extract()
         previous_index = (case / 'attachment/attachment.json').read_bytes()
         previous_checkpoint = (case.parent / 'manifest.json').read_bytes()
