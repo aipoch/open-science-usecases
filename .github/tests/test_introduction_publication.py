@@ -56,6 +56,18 @@ class IntroductionPublicationTests(GitFixture):
     def assert_published(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def assert_replanned_event_is_blocked(self, old, current):
+        accepted = self.catalog.read_text()
+        self.git('checkout', '--detach', old)
+        self.assertEqual(self.prepare(old)['baseline'], accepted)
+        start = len(self.calls())
+        result = self.publish(PUBLICATION_MAIN_TIP=current)
+        read_commands = (['s3api', 'get-object'], ['s3api', 'head-object'], ['s3api', 'list-objects-v2'])
+        self.assertEqual([call[:2] for call in self.calls()[start:] if call[:2] not in read_commands], [])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Publication target is no longer current main', result.stderr)
+        self.assertEqual(self.catalog.read_text(), accepted)
+
     def test_stale_note_is_deleted_after_attachment_and_discovery_verification(self):
         self.prepare(self.declare(self.markdown_package))
         for name in ('a-case/attachment/introduction.html', 'a-case/attachment/introduction.backup',
@@ -161,11 +173,37 @@ class IntroductionPublicationTests(GitFixture):
         current = self.declare(self.markdown_package)
         self.prepare(current)
         self.assert_published(self.publish())
-        self.git('checkout', '--detach', old)
-        self.prepare(old)
-        result = self.publish(PUBLICATION_MAIN_TIP=current)
-        self.assertNotEqual(result.returncode, 0)
+        self.assert_replanned_event_is_blocked(old, current)
         self.assertTrue((self.attachments / 'introduction.md').is_file())
+
+    def test_replanned_older_event_cannot_restore_an_html_note(self):
+        package = self.root / 'staging/old.science'
+        package.parent.mkdir()
+        introduction_package(package, 'html', only_html=True)
+        old = self.declare(package.read_bytes())
+        current = self.declare(package_bytes())
+        self.prepare(current)
+        self.assert_published(self.publish(PUBLICATION_MAIN_TIP=current))
+
+        self.assert_replanned_event_is_blocked(old, current)
+        self.assertFalse((self.attachments / 'introduction.html').exists())
+        self.assertFalse((self.attachments / 'attachment.json').exists())
+        discovery = json.loads((self.target / 'a-case/extracted/manifest.json').read_bytes())
+        self.assertNotIn('attachment', discovery['requiredFeatures'])
+
+    def test_replanned_older_event_cannot_overwrite_same_name_html(self):
+        package = self.root / 'staging/note.science'
+        package.parent.mkdir()
+        introduction_package(package, 'html', only_html=True)
+        old = self.declare(package.read_bytes())
+        results = b'<p>Results</p>'
+        introduction_package(package, 'html', only_html=True, html=results)
+        current = self.declare(package.read_bytes())
+        self.prepare(current)
+        self.assert_published(self.publish(PUBLICATION_MAIN_TIP=current))
+
+        self.assert_replanned_event_is_blocked(old, current)
+        self.assertEqual((self.attachments / 'introduction.html').read_bytes(), results)
 
     def test_retires_old_portable_spelling_only_in_attachment_root(self):
         stale = self.attachments / 'Introduction.HTML'

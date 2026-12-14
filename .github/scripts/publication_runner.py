@@ -165,10 +165,6 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
             # Remember the old objects before changing discovery, under the workflow lock.
             stale = {key: etag for key, etag in s3.list_etags(prefix).items()
                      if key.removeprefix(prefix).lower() in NOTE_NAMES and key not in retained}
-            # A queued historical event can prepare a fresh plan against a newer accepted case.
-            # Compare under the workflow lock before its first write to this case.
-            if stale and source_plan['after'] != os.environ.get('PUBLICATION_MAIN_TIP', source_plan['after']):
-                raise ValueError('A newer main revision owns introduction cleanup; dispatch current main')
             phase = 'files'
             if attachments:
                 upload_files(root, attachments, s3, step, state, reporter, workers, stop)
@@ -268,6 +264,11 @@ def run(root, plan, s3, output, *, case_workers=4, file_workers=8, prepare_cases
     from publish import verify_plan, validate_prepared
     if not (1 <= case_workers <= 16 and 1 <= file_workers <= 32 and case_workers * file_workers <= 64):
         raise ValueError('Invalid publication concurrency; maximum total is 64')
+    # Actions supplies the main tip read under the workflow lock. A fresh S3
+    # baseline alone does not prevent a queued event from reverting newer data.
+    main_tip = os.environ.get('PUBLICATION_MAIN_TIP')
+    if main_tip is not None and plan['after'] != main_tip:
+        raise ValueError('Publication target is no longer current main. Dispatch current main.')
     expected = verify_plan(root, plan, check_local=not prepare_cases)
     if prepare_cases:
         if plan['files'] != expected['files'] or plan.get('resources_prepared'):

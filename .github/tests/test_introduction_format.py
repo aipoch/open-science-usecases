@@ -15,12 +15,11 @@ FIXTURE = Path(__file__).parent / 'fixtures/attachments/canonical-v1.science'
 INDEX = 'attachment/attachment.json'
 
 
-def introduction_package(path, fmt, *, damage=False, only_html=False):
+def introduction_package(path, fmt, *, damage=False, only_html=False, html=b'<p>Methods</p>'):
     with tarfile.open(FIXTURE) as archive:
         members = {item.name: archive.extractfile(item).read() for item in archive if item.isfile()}
     index = json.loads(members[INDEX])
     note = index['files'][0]
-    html = b'<p>Methods</p>'
     html_row = dict(note, id='att_html', name='introduction.html', originalName='Methods.html',
                     size=len(html), mimeType='text/html', sha256=hashlib.sha256(html).hexdigest())
     if only_html:
