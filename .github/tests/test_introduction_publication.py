@@ -121,14 +121,18 @@ class IntroductionPublicationTests(GitFixture):
         self.assert_published(self.publish())
         package = self.root / 'staging/html.science'
         package.parent.mkdir()
-        introduction_package(package, 'html')
+        # The preview limit is measured in UTF-8 bytes, before archive compression.
+        report = '<!doctype html><button onclick="this.textContent=18">測量</button>'.encode()
+        report = report.ljust(8 * 1024 * 1024)
+        introduction_package(package, 'html', html=report)
         self.prepare(self.declare(package.read_bytes()))
         self.assert_published(self.publish())
-        self.assertEqual((self.attachments / 'introduction.html').read_bytes(), b'<p>Methods</p>')
+        self.assertEqual((self.attachments / 'introduction.html').read_bytes(), report)
         self.assertFalse((self.attachments / 'introduction.md').exists())
         html_index = json.loads((self.attachments / 'attachment.json').read_bytes())
         self.assertEqual(html_index['introductionFormat'], 'html')
-        self.assertIn('introduction.html', {row['name'] for row in html_index['files']})
+        note = next(row for row in html_index['files'] if row['name'] == 'introduction.html')
+        self.assertEqual((note['size'], note['sha256']), (len(report), hashlib.sha256(report).hexdigest()))
         self.assertNotIn('introduction.md', {row['name'] for row in html_index['files']})
 
         self.prepare(self.declare(self.markdown_package))
