@@ -8,6 +8,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from extract_science import unpack
@@ -180,6 +181,7 @@ class UnpackTests(unittest.TestCase):
             (['attachment', 'attachment-resources-v1'], 'folder'),
             (['attachment', 'attachment-folders-v1'], 'resource'),
             ([*manifest['requiredFeatures'], 'attachment-capacity-v1'], 'capacity'),
+            ([*manifest['requiredFeatures'], 'attachment-connector-zip-v1'], 'Connector'),
         )
         for features, reason in feature_cases:
             with self.subTest(features=features):
@@ -374,14 +376,14 @@ class UnpackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Invalid attachment name'):
             unpack(self.package, self.output)
 
-    def test_extended_attachment_capacity_allows_100_ordinary_and_50_resource_files(self):
+    def test_extended_attachment_capacity_allows_1000_ordinary_and_50_resource_files(self):
         files, manifest, index = self.attachment_members()
         files = {path: data for path, data in files.items() if not path.startswith('attachment/')}
         created = index['categories'][0]['createdAt']
         index.update(categories=[], files=[], resourceReferences=[])
-        for kind, count in (('ordinary', 100), ('resource', 50)):
+        for kind, count in (('ordinary', 1000), ('resource', 50)):
             for n in range(count):
-                name = f'{kind}-{n}.txt'
+                name = 'introduction.md' if (kind, n) == ('ordinary', 0) else f'{kind}-{n}.txt'
                 data = name.encode()
                 files['attachment/' + name] = data
                 row = dict(id=f'att_{kind}-{n}', name=name, originalName=name, categoryId=None,
@@ -395,7 +397,7 @@ class UnpackTests(unittest.TestCase):
         self.package.write_bytes(archive_bytes(files, manifest['inventory'], features=features,
                                                source=manifest['source']))
         unpack(self.package, self.output)
-        self.assertEqual(len(list((self.output / 'attachment').iterdir())), 151)
+        self.assertEqual(len(list((self.output / 'attachment').iterdir())), 1051)
 
         with self.assertRaisesRegex(ValueError, 'capacity'):
             self.package.write_bytes(archive_bytes(files, manifest['inventory'], features=features[:-1],
@@ -403,6 +405,64 @@ class UnpackTests(unittest.TestCase):
             rejected = self.root / 'rejected'
             rejected.mkdir()
             unpack(self.package, rejected)
+
+        # Exercise each count independently, even below the combined member limit.
+        for rows in (index['files'][:1000], index['files'][1000:]):
+            extra = dict(rows[-1], id='att_extra', name='extra.txt')
+            if 'resource' in extra:
+                extra['resource'] = dict(extra['resource'], id='extra')
+            files[ATTACHMENT_INDEX] = json.dumps(dict(index, files=[*rows, extra])).encode()
+            self.package.write_bytes(archive_bytes(files, manifest['inventory'], features=features,
+                                                   source=manifest['source']))
+            with self.assertRaisesRegex(ValueError, 'Too many attachment files'):
+                unpack(self.package, rejected, verify_only=True)
+
+    def test_connector_zip_requires_matching_feature_and_verified_bytes(self):
+        files, manifest, index = self.attachment_members()
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, 'w') as bundle:
+            bundle.writestr('connector.json', '{"name":"Example"}')
+        data = archive.getvalue()
+        row = dict(index['files'][0], id='att_bundle', name='bundle.bin', originalName='Demo.ZIP',
+                   resource=dict(kind='connector', id='demo', name='Demo'), mimeType='application/zip',
+                   size=len(data), sha256=hashlib.sha256(data).hexdigest())
+        index['files'].append(row)
+        features = manifest['requiredFeatures']
+        path = 'attachment/' + row['name']
+
+        def package(body):
+            files[path] = body
+            files[ATTACHMENT_INDEX] = json.dumps(index).encode()
+            self.package.write_bytes(archive_bytes(files, manifest['inventory'], features=features,
+                                                   source=manifest['source']))
+
+        package(data)
+        with self.assertRaisesRegex(ValueError, 'Connector'):
+            unpack(self.package, self.output, verify_only=True)
+        features.append('attachment-connector-zip-v1')
+        package(b'x' * len(data))
+        for audit in (True, False):
+            with self.assertRaisesRegex(ValueError, 'checksum'):
+                unpack(self.package, self.output, verify_only=audit)
+        package(data)
+        audit = unpack(self.package, self.output, verify_only=True)
+        self.assertEqual(audit, unpack(self.package, self.output))
+        self.assertEqual((self.output / path).read_bytes(), data)
+        self.assertIn(row, json.loads((self.output / ATTACHMENT_INDEX).read_bytes())['files'])
+        self.assertIn('attachment-connector-zip-v1',
+                      json.loads((self.output / 'manifest.json').read_bytes())['requiredFeatures'])
+
+        # A legacy resource named like an inactive note is verified, then omitted.
+        del files[path]
+        row['name'] = 'Introduction.HTML'
+        path = 'attachment/' + row['name']
+        package(data)
+        projected = self.root / 'projected'
+        projected.mkdir()
+        unpack(self.package, projected)
+        self.assertFalse((projected / path).exists())
+        self.assertEqual(json.loads((projected / 'manifest.json').read_bytes())['requiredFeatures'],
+                         features[:-1])
 
     def test_unknown_features_are_rejected_before_restoration_or_audit(self):
         self.package.write_bytes(archive_bytes(

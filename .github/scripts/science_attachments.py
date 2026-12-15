@@ -10,11 +10,13 @@ ATTACHMENT_FEATURE = 'attachment'
 RESOURCE_FEATURE = 'attachment-resources-v1'
 FOLDERS_FEATURE = 'attachment-folders-v1'
 CAPACITY_FEATURE = 'attachment-capacity-v1'
-ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE)
+CONNECTOR_ZIP_FEATURE = 'attachment-connector-zip-v1'
+HTML_FEATURE = 'attachment-introduction-html-v1'
+ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE, CONNECTOR_ZIP_FEATURE, HTML_FEATURE)
 NOTE_FILENAME = 'introduction.md'
 NOTE_NAMES = ('introduction.md', 'introduction.html')
 MAX_RESOURCE_FILES = 50
-MAX_ORDINARY_FILES = 100
+MAX_ORDINARY_FILES = 1000
 MAX_ATTACHMENT_FILES = MAX_ORDINARY_FILES + MAX_RESOURCE_FILES
 LEGACY_ORDINARY_FILES = 50
 MAX_FOLDER_LEVELS = 4
@@ -72,6 +74,11 @@ def resource_key(value):
             and value['kind'] in ('skill', 'connector', 'specialist')
             and text(value['id'], 512) and text(value['name'], 512), 'Invalid attachment resource')
     return value['kind'], value['id']
+
+
+def has_connector_archive(files):
+    return any(row.get('resource', {}).get('kind') == 'connector'
+               and row['originalName'].lower().endswith('.zip') for row in files)
 
 
 def validate_index(index, features):
@@ -151,6 +158,10 @@ def validate_index(index, features):
     require((ordinary_files > LEGACY_ORDINARY_FILES) == (CAPACITY_FEATURE in features),
             'Invalid attachment capacity feature')
     require(bool(resources) == (RESOURCE_FEATURE in features), 'Invalid attachment resource feature')
+    require(has_connector_archive(files) == (CONNECTOR_ZIP_FEATURE in features),
+            'Invalid attachment Connector archive feature')
+    html = fmt == 'html' and any(row['name'] == selected for row in files)
+    require(html == (HTML_FEATURE in features), 'Invalid HTML introduction feature')
     return files
 
 
@@ -169,6 +180,8 @@ def introduction_projection(index, manifest):
         changes[INDEX] = {**index, 'files': files}
         if sum('resource' not in row for row in files) <= LEGACY_ORDINARY_FILES:
             features = [feature for feature in features if feature != CAPACITY_FEATURE]
+        if not has_connector_archive(files):
+            features = [feature for feature in features if feature != CONNECTOR_ZIP_FEATURE]
         if not index.get('resourceReferences') and not any('resource' in row for row in files):
             features = [feature for feature in features if feature != RESOURCE_FEATURE]
     else:
