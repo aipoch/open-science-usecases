@@ -11,7 +11,8 @@ RESOURCE_FEATURE = 'attachment-resources-v1'
 FOLDERS_FEATURE = 'attachment-folders-v1'
 CAPACITY_FEATURE = 'attachment-capacity-v1'
 CONNECTOR_ZIP_FEATURE = 'attachment-connector-zip-v1'
-ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE, CONNECTOR_ZIP_FEATURE)
+HTML_FEATURE = 'attachment-introduction-html-v1'
+ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE, CONNECTOR_ZIP_FEATURE, HTML_FEATURE)
 NOTE_FILENAME = 'introduction.md'
 NOTE_NAMES = ('introduction.md', 'introduction.html')
 MAX_RESOURCE_FILES = 50
@@ -159,6 +160,8 @@ def validate_index(index, features):
     require(bool(resources) == (RESOURCE_FEATURE in features), 'Invalid attachment resource feature')
     require(has_connector_archive(files) == (CONNECTOR_ZIP_FEATURE in features),
             'Invalid attachment Connector archive feature')
+    html = fmt == 'html' and any(row['name'] == selected for row in files)
+    require(html == (HTML_FEATURE in features), 'Invalid HTML introduction feature')
     return files
 
 
