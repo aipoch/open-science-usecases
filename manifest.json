@@ -1,5 +1,37 @@
 [
   {
+    "title": "ChatGPT's Water and Energy Use: What Does the Report Measure?",
+    "name": "chatgpt-s-water-and-energy-use-what-does-the-report-measure",
+    "catalog": "Curiosity Lab",
+    "catalog_name": "curiosity-lab",
+    "cover": {
+      "file_name": "ChatGPT's Water and Energy Use - What Does the Report Measure.png",
+      "path": "Curiosity Lab/ChatGPT's Water and Energy Use - What Does the Report Measure/ChatGPT's Water and Energy Use - What Does the Report Measure.png",
+      "bytes": 646748,
+      "sha256": "f3f08877ad3746124c5e065ecf9f910e16072b7293c734be5ebe5cd23118a02f",
+      "release_url": ""
+    },
+    "case": {
+      "file_name": "ChatGPT's-Water-and-Energy-Use---What-Does-the-Report-Measure.science",
+      "path": "Curiosity Lab/ChatGPT's Water and Energy Use - What Does the Report Measure/ChatGPT's-Water-and-Energy-Use---What-Does-the-Report-Measure.science",
+      "bytes": 11919586,
+      "sha256": "22cd895d985c12c4ceebec21894afd5d8826e373d745a147cb646e764f4210e4",
+      "release_url": "https://huggingface.co/datasets/AIPOCH-AI/open-science-usecases/resolve/67ff134e9f6a546ac63fcc95c6180d09654dfb30/Curiosity%20Lab/ChatGPT%27s%20Water%20and%20Energy%20Use%20-%20What%20Does%20the%20Report%20Measure/ChatGPT%27s-Water-and-Energy-Use---What-Does-the-Report-Measure.science"
+    },
+    "introduction": {
+      "file_name": "ChatGPT's Water and Energy Use - What Does the Report Measure.md",
+      "path": "Curiosity Lab/ChatGPT's Water and Energy Use - What Does the Report Measure/ChatGPT's Water and Energy Use - What Does the Report Measure.md",
+      "bytes": 14232,
+      "sha256": "a14c23aba71f6eb056eec4d83332c59763d13d3e6b5f7339e19b527c6836a181",
+      "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=Dahrc0FLfY4",
+      "file_name": "ChatGPT's Water and Energy Use: What Does the Report Measure? | Open-Science Web Demo"
+    }
+  },
+  {
     "title": "Neuralese: What Does Microsoft’s AI-Agent Warning Actually Show?",
     "name": "neuralese-what-does-microsoft-s-ai-agent-warning-actually-show",
     "catalog": "AI Research",
@@ -24,6 +56,11 @@
       "bytes": 13456,
       "sha256": "7cee9b865520d32c8f493f0fef31606aa0296ddbe74ed48cd74d05b1257ed031",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=pEDRxcf3emA",
+      "file_name": "Neuralese: What Does Microsoft’s Warning Establish? | Open-Science Web Demo"
     }
   },
   {
@@ -685,6 +722,11 @@
       "bytes": 10029,
       "sha256": "5df0725d5121e73fde471c7005c2d2260984912457d66cb359760cfaaf4269f8",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=fEj20ePlk34",
+      "file_name": "Claude-Assisted CAR Design: Does Higher Expression Mean Better Function? | Open-Science Web Demo"
     }
   },
   {
@@ -715,8 +757,8 @@
     },
     "video": {
       "type": "youtube",
-      "file_path": "https://www.youtube.com/watch?v=eXBP-zbnru8",
-      "file_name": "Google's LLM Sleep: How Consistent Are the Math Reasoning Gains? | Open-Science Web Demo"
+      "file_path": "https://www.youtube.com/watch?v=dEZtRtbB0Io",
+      "file_name": "Google’s LLM Sleep: How Consistent Are the Math Reasoning Gains? | Open-Science Web Demo"
     }
   },
   {
@@ -1876,6 +1918,11 @@
       "bytes": 2982,
       "sha256": "1632ff349da751072423ba3c3f6dbf6d22b0bf91525948b5437fc749d5b43334",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=Y23RbNJJLY4",
+      "file_name": "Is Thinking Longer Worth It? | Open-Science Web Demo"
     }
   },
   {
@@ -1903,6 +1950,11 @@
       "bytes": 3024,
       "sha256": "d3ef62d031fe1f0e67fdeeaa76b37b3cfb0cf1aa469ad5c86761dc8c55f32254",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=Yaj2VApdLY4",
+      "file_name": "One-Shot vs Chunked | Open-Science Web Demo"
     }
   },
   {
@@ -1930,6 +1982,11 @@
       "bytes": 3662,
       "sha256": "2c80bbc199e32950535c8e286bb7d9007d3880ce8570fb9bc8e05042e2bc1aa4",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=75_8VfrciUM",
+      "file_name": "The 100K Cliff | Open-Science Web Demo"
     }
   },
   {
@@ -2378,8 +2435,8 @@
     },
     "video": {
       "type": "youtube",
-      "file_path": "https://www.youtube.com/watch?v=VUucyOcsgqs",
-      "file_name": "Paris Route: Choose First, Then Test | Open-Science Web Demo"
+      "file_path": "https://www.youtube.com/watch?v=Uk9jRT17Na0",
+      "file_name": "Can AI Find the Shortest Paris Sightseeing Route? | Open-Science Web Demo"
     }
   },
   {
@@ -4327,6 +4384,11 @@
       "bytes": 3373,
       "sha256": "a6d0daa428df85317779d3f7b46fdadaccdf879fdb90b350f23c1089bdf9b286",
       "release_url": ""
+    },
+    "video": {
+      "type": "youtube",
+      "file_path": "https://www.youtube.com/watch?v=Xu9WMzSXEoM",
+      "file_name": "How Many Homes Could AI Data Centers Power? | Open-Science Web Demo"
     }
   },
   {

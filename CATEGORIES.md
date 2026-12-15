@@ -1,6 +1,6 @@
 # Case categories
 
-`manifest.json` is the authoritative source for catalog fields and resource paths. `categories.json` records 150 classified cases, including the Neuralese audit synchronized from Hugging Face snapshot `00899373ad281a50d59cc291f86fd8df26160df0`. One existing unclassified case remains under `usecases/`.
+`manifest.json` is the authoritative source for catalog fields and resource paths. `categories.json` records 151 classified cases, including the ChatGPT water-energy audit synchronized from Hugging Face snapshot `67ff134e9f6a546ac63fcc95c6180d09654dfb30`. One existing unclassified case remains under `usecases/`.
 
 ## 3D Lab (6)
 
@@ -13,10 +13,11 @@
 | Revalidating Mendel's Laws of Inheritance | [Read](3D%20Lab/Mendel%20Laboratory/Mendel%20Laboratory.md) |
 | Riemann Hypothesis 2026 — Proof Verification | [Read](3D%20Lab/The%20Riemann%20Classroom/The%20Riemann%20Classroom.md) |
 
-## Curiosity Lab (56)
+## Curiosity Lab (57)
 
 | Case | Introduction |
 |---|---|
+| ChatGPT's Water and Energy Use: What Does the Report Measure? | [Read](https://huggingface.co/datasets/AIPOCH-AI/open-science-usecases/blob/main/Curiosity%20Lab/ChatGPT%27s%20Water%20and%20Energy%20Use%20-%20What%20Does%20the%20Report%20Measure/ChatGPT%27s%20Water%20and%20Energy%20Use%20-%20What%20Does%20the%20Report%20Measure.md) |
 | Claude-Assisted Riemann Proof: From 17 Million Lines to 76,000 | [Read](https://huggingface.co/datasets/AIPOCH-AI/open-science-usecases/blob/main/Curiosity%20Lab/Claude-Assisted%20Riemann%20Proof%20-%20From%2017%20Million%20Lines%20to%2076%2C000/Claude-Assisted%20Riemann%20Proof%20-%20From%2017%20Million%20Lines%20to%2076%2C000.md) |
 | The Matrix Multiplication Exponent Is 9/4: What Is New and What Is Formalized? | [Read](https://huggingface.co/datasets/AIPOCH-AI/open-science-usecases/blob/main/Curiosity%20Lab/The%20Matrix%20Multiplication%20Exponent%20Is%209-4%20-%20What%20Is%20New%20and%20What%20Is%20Formalized/The%20Matrix%20Multiplication%20Exponent%20Is%209-4%20-%20What%20Is%20New%20and%20What%20Is%20Formalized.md) |
 | Thanksgiving Turkey Study Plan: Steady Heat or a Hot Start? | [Read](https://huggingface.co/datasets/AIPOCH-AI/open-science-usecases/blob/main/Curiosity%20Lab/Thanksgiving%20Turkey%20Study%20Plan%20-%20Steady%20Heat%20or%20a%20Hot%20Start/Thanksgiving%20Turkey%20Study%20Plan%20-%20Steady%20Heat%20or%20a%20Hot%20Start.md) |
