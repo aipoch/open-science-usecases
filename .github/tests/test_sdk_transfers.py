@@ -184,3 +184,21 @@ class SdkTransferTests(unittest.TestCase):
         self.assertIsNone(self.s3.head('missing'))
         with self.assertRaisesRegex(ValueError, '403'):
             self.s3.head('denied')
+
+    def test_note_etag_snapshot_and_conditional_delete_use_scoped_sdk_keys(self):
+        from botocore.stub import Stubber
+        prefix = 'a-case/attachment/introduction.'
+        key = prefix + 'md'
+        first = {'Bucket': 'fixture', 'Prefix': 'cases/' + prefix}
+        delete = {'Bucket': 'fixture', 'Key': 'cases/' + key, 'IfMatch': '"old-tag"'}
+        with Stubber(self.s3.client) as stub:
+            stub.add_response('list_objects_v2', {'IsTruncated': True, 'NextContinuationToken': 'page2'}, first)
+            stub.add_response('list_objects_v2', {'Contents': [{'Key': 'cases/' + key, 'ETag': '"old-tag"'}]},
+                              {**first, 'ContinuationToken': 'page2'})
+            stub.add_client_error('delete_object', 'PreconditionFailed', http_status_code=412,
+                                  expected_params=delete)
+            etags = self.s3.list_etags(prefix)
+            self.assertEqual(etags, {key: '"old-tag"'})
+            with self.assertRaisesRegex(ValueError, 'PreconditionFailed'):
+                self.s3.delete_if_match(key, etags[key])
+            stub.assert_no_pending_responses()

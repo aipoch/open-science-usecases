@@ -140,6 +140,15 @@ jobs:
           "$RUNNER_TEMP/publication-venv/bin/python" -m pip install -r .github/scripts/requirements.txt
           echo "$RUNNER_TEMP/publication-venv/bin" >> "$GITHUB_PATH"
 
+      - name: Read current main under the publication lock
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$tip" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$tip" >> "$GITHUB_OUTPUT"
+
       - name: Read S3 manifest and plan resource candidates
         id: plan
         env:
@@ -164,6 +173,7 @@ jobs:
           AWS_DISTRIBUITION_ID: ${{ secrets.AWS_DISTRIBUITION_ID }}
           AWS_EC2_METADATA_DISABLED: "true"
           AWS_PAGER: ""
+          PUBLICATION_MAIN_TIP: ${{ steps.tip.outputs.sha }}
           CASE_UPLOAD_WORKERS: ${{ vars.CASE_UPLOAD_WORKERS || '4' }}
           FILE_UPLOAD_WORKERS: ${{ vars.FILE_UPLOAD_WORKERS || '8' }}
         run: python3 .github/scripts/publish.py --publish-plan "$RUNNER_TEMP/publication-plan.json"

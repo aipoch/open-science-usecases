@@ -581,7 +581,8 @@ class ExtractionTests(GitFixture):
         self.assertEqual((target / 'manifest.json').read_bytes(), prior)
         calls = [json.loads(line) for line in (s3 / 'calls.jsonl').read_text().splitlines()]
         self.assertEqual([call[:2] for call in calls],
-                         [['s3api', 'get-object'], ['s3api', 'get-object'], ['s3', 'rm'], ['s3', 'cp']])
+                         [['s3api', 'get-object'], ['s3api', 'get-object'],
+                          ['s3api', 'list-objects-v2'], ['s3', 'rm'], ['s3', 'cp']])
         # A new run plans against the unchanged S3 index and retries replacement.
         result = self.pipeline(env)
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -12,6 +12,7 @@ FOLDERS_FEATURE = 'attachment-folders-v1'
 CAPACITY_FEATURE = 'attachment-capacity-v1'
 ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE)
 NOTE_FILENAME = 'introduction.md'
+NOTE_NAMES = ('introduction.md', 'introduction.html')
 MAX_RESOURCE_FILES = 50
 MAX_ORDINARY_FILES = 100
 MAX_ATTACHMENT_FILES = MAX_ORDINARY_FILES + MAX_RESOURCE_FILES
@@ -77,6 +78,9 @@ def validate_index(index, features):
     require(isinstance(index, dict) and integer(index.get('schemaVersion'), 1, 1)
             and integer(index.get('revision'), 1) and text(index.get('projectId'))
             and text(index.get('sessionId')), 'Unsupported attachment index')
+    fmt = index.get('introductionFormat', 'md')
+    require(fmt in ('md', 'html'), 'Invalid attachment introduction format')
+    selected = 'introduction.' + fmt
     categories, files, refs = index.get('categories'), index.get('files'), index.get('resourceReferences', [])
     require(isinstance(categories, list) and len(categories) <= 50 and isinstance(files, list)
             and len(files) <= MAX_ATTACHMENT_FILES and isinstance(refs, list)
@@ -118,18 +122,18 @@ def validate_index(index, features):
                 and not DEVICE.match(name) and not name.endswith((' ', '.')) and not name.startswith('.')
                 and unicodedata.is_normalized('NFC', name) and len(name.encode()) <= 255
                 and attachment_key(name) != 'attachment.json'
-                and (attachment_key(name) != NOTE_FILENAME or name == NOTE_FILENAME),
+                and (attachment_key(name) not in (NOTE_FILENAME, selected) or name == attachment_key(name)),
                 f'Invalid attachment name: {name!r}')
         category_id = file['categoryId']
         require(category_id is None or (matches(CATEGORY, category_id) and category_id in parent_ids
-                                        and name != NOTE_FILENAME),
+                                        and name not in (NOTE_FILENAME, selected)),
                 'Invalid attachment category association')
         timestamp(file.get('addedAt'))
         if 'updatedAt' in file:
             timestamp(file['updatedAt'])
         if 'resource' in file:
             resources.append(resource_key(file['resource']))
-            require(category_id is None and name != NOTE_FILENAME, 'Resource cannot be categorized or used as the note')
+            require(category_id is None and name not in (NOTE_FILENAME, selected), 'Resource cannot be categorized or used as the note')
         if 'resourceContentSha256' in file:
             require(matches(SHA256, file['resourceContentSha256']), 'Invalid attachment resource content checksum')
         if 'wholeSpecialistPackage' in file:
@@ -148,6 +152,32 @@ def validate_index(index, features):
             'Invalid attachment capacity feature')
     require(bool(resources) == (RESOURCE_FEATURE in features), 'Invalid attachment resource feature')
     return files
+
+
+def introduction_projection(index, manifest):
+    """Describe only published differences. The original archive is always fully verified."""
+    selected = 'introduction.' + index.get('introductionFormat', 'md')
+    hidden = [row for row in index['files']
+              if attachment_key(row['name']) in NOTE_NAMES and row['name'] != selected]
+    if not hidden:
+        return {}
+    hidden_ids = {row['id'] for row in hidden}
+    files = [row for row in index['files'] if row['id'] not in hidden_ids]
+    changes = {'attachment/' + row['name']: None for row in hidden}
+    features = list(manifest['requiredFeatures'])
+    if files or index.get('resourceReferences'):
+        changes[INDEX] = {**index, 'files': files}
+        if sum('resource' not in row for row in files) <= LEGACY_ORDINARY_FILES:
+            features = [feature for feature in features if feature != CAPACITY_FEATURE]
+        if not index.get('resourceReferences') and not any('resource' in row for row in files):
+            features = [feature for feature in features if feature != RESOURCE_FEATURE]
+    else:
+        changes[INDEX] = None
+        features = [feature for feature in features
+                    if feature not in (ATTACHMENT_FEATURE, *ATTACHMENT_SUBFEATURES)]
+    if features != manifest['requiredFeatures']:
+        changes['manifest.json'] = {**manifest, 'requiredFeatures': features}
+    return changes
 
 
 def is_attachment_key(key):

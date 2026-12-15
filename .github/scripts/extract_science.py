@@ -21,7 +21,8 @@ from manifest_diff import git
 from publish import extracted_prefix, file_integrity
 from check_structure import read_json
 from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES,
-                                 MAX_ATTACHMENT_FILE_BYTES, attachment_key, matches, upload_headers, validate_index)
+                                 MAX_ATTACHMENT_FILE_BYTES, attachment_key, introduction_projection, matches,
+                                 upload_headers, validate_index)
 
 MAX_PACKAGE_BYTES = 256 * 1024 ** 3
 MAX_INVENTORY = 10000
@@ -168,6 +169,7 @@ def unpack(package, output, verify_only=False):
         package_json('records.json')
 
         destinations = {'manifest.json': [('manifest.json', None)]}
+        projection = {}
         attachment_members = [m for m in members if m.name.split('/')[0].casefold() == 'attachment']
         if bool(attachment_members) != (ATTACHMENT_FEATURE in features):
             raise ValueError('Invalid package attachment declaration')
@@ -176,6 +178,7 @@ def unpack(package, output, verify_only=False):
                 raise ValueError('Unexpected attachment subdirectory')
             index = package_json(INDEX)
             files = validate_index(index, features)
+            projection = introduction_projection(index, manifest)
             source = manifest.get('source')
             if (not isinstance(source, dict) or not matches(SOURCE_ID, source.get('projectId'))
                     or not matches(SOURCE_ID, source.get('sessionId'))):
@@ -241,7 +244,7 @@ def unpack(package, output, verify_only=False):
                     if size != member.size or (expected is not None and actual != expected):
                         raise ValueError('Inventory content size or checksum mismatch: ' + member.name)
                     verified.append({'path': key, 'bytes': size, 'sha256': actual[1]})
-            return verified
+            return project_verified(verified, projection)
 
         # Stage privately; malformed content never leaves a partial restored tree.
         verified = []
@@ -273,9 +276,29 @@ def unpack(package, output, verify_only=False):
                     if file_integrity(target) != actual or (expected is not None and actual != expected):
                         raise ValueError('Restored content size or checksum mismatch: ' + key)
                     verified.append({'path': key, 'bytes': actual[0], 'sha256': actual[1]})
+            verified = project_verified(verified, projection, staging)
             output.rmdir()
             staging.rename(output)
         return verified
+
+
+def project_verified(verified, projection, staging=None):
+    """Apply the same filtered payload and metadata to extraction and the independent audit."""
+    published = []
+    for item in verified:
+        path = item['path']
+        if path in projection:
+            value = projection[path]
+            if value is None:
+                if staging is not None:
+                    (staging / path).unlink()
+                continue
+            data = json.dumps(value, separators=(',', ':')).encode('ascii')
+            if staging is not None:
+                (staging / path).write_bytes(data)
+            item = {'path': path, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+        published.append(item)
+    return published
 
 
 def expand_plan(root, plan, output, *, names=None, check_local=True):
