@@ -76,7 +76,7 @@ if args[:2] == ['s3api', 'list-objects-v2']:
     prefix = option('--prefix')
     parent = bucket / prefix if prefix.endswith('/') else (bucket / prefix).parent
     emit({'Contents': [{'Key': str(path.relative_to(bucket)), 'ETag': etag(path)}
-                       for path in sorted(parent.iterdir()) if path.is_file()
+                       for path in sorted(parent.rglob('*')) if path.is_file()
                        and str(path.relative_to(bucket)).startswith(prefix)] if parent.is_dir() else []})
     sys.exit(0)
 if args[:2] == ['s3api', 'delete-object']:

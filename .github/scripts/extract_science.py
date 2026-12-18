@@ -20,13 +20,13 @@ from urllib.request import urlopen
 from manifest_diff import git
 from publish import extracted_prefix, file_integrity
 from check_structure import read_json
-from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES,
+from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES, MAX_ASSETS,
                                  MAX_ATTACHMENT_FILE_BYTES, attachment_key, introduction_projection, matches,
                                  upload_headers, validate_index)
 
 MAX_PACKAGE_BYTES = 256 * 1024 ** 3
 MAX_INVENTORY = 10000
-MAX_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5  # Index and archive metadata.
+MAX_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5 + MAX_ASSETS * 9 + 2  # Index and archive metadata.
 SOURCE_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}')
 
 
@@ -124,9 +124,14 @@ def unpack(package, output, verify_only=False):
     with tarfile.open(package, 'r:gz', tarinfo=ScienceTarInfo) as archive:
         members = []
         total = 0
+        base_members = 0
         for member in archive:
             total += member.size
-            if (len(members) >= MAX_MEMBERS or not 0 <= member.size <= member_limit(member.name)
+            if not member.name.startswith('attachment/introduction/') and not (
+                    member.isdir() and member.name == 'attachment/introduction'):
+                base_members += 1
+            if (len(members) >= MAX_MEMBERS or base_members > MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5
+                    or not 0 <= member.size <= member_limit(member.name)
                     or total > MAX_PACKAGE_BYTES or member.offset_data + member.size > MAX_PACKAGE_BYTES):
                 raise ValueError('Package exceeds archive limits')
             members.append(member)
@@ -174,10 +179,22 @@ def unpack(package, output, verify_only=False):
         if bool(attachment_members) != (ATTACHMENT_FEATURE in features):
             raise ValueError('Invalid package attachment declaration')
         if attachment_members:
-            if any(m.isdir() and m.name != 'attachment' for m in attachment_members):
-                raise ValueError('Unexpected attachment subdirectory')
             index = package_json(INDEX)
             files = validate_index(index, features)
+            directories = {'attachment'}
+            if index['schemaVersion'] == 2:
+                intro = index['introduction']
+                for item in intro['files']:
+                    path = 'attachment/introduction/' + item['path']
+                    if path not in by_name or by_name[path].size != item['size']:
+                        raise ValueError('Missing or incorrectly sized introduction: ' + path)
+                    destinations[path] = [(path, (item['size'], item['sha256']))]
+                    directories.update(str(parent) for parent in PurePosixPath(path).parents)
+                if intro['format'] == 'html':
+                    with archive.extractfile(by_name['attachment/introduction/introduction.html']) as stream:
+                        stream.read().decode('utf-8')
+            if any(m.isdir() and m.name.rstrip('/') not in directories for m in attachment_members):
+                raise ValueError('Unexpected attachment subdirectory')
             projection = introduction_projection(index, manifest)
             source = manifest.get('source')
             if (not isinstance(source, dict) or not matches(SOURCE_ID, source.get('projectId'))

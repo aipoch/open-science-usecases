@@ -164,7 +164,8 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
             retained = {item['key'] for item, _ in attachments}
             # Remember the old objects before changing discovery, under the workflow lock.
             stale = {key: etag for key, etag in s3.list_etags(prefix).items()
-                     if key.removeprefix(prefix).lower() in NOTE_NAMES and key not in retained}
+                     if key not in retained and (key.removeprefix(prefix).lower() in NOTE_NAMES
+                                                 or key.startswith(prefix + 'introduction/'))}
             phase = 'files'
             if attachments:
                 upload_files(root, attachments, s3, step, state, reporter, workers, stop)

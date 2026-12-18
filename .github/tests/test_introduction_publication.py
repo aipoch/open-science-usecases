@@ -218,3 +218,14 @@ class IntroductionPublicationTests(GitFixture):
         self.assert_published(self.publish())
         self.assertFalse(stale.exists())
         self.assertTrue(ordinary.exists())
+
+    def test_directory_is_published_and_old_assets_retired_on_replacement(self):
+        from test_introduction_directory import directory_package
+        self.prepare(self.declare(directory_package(asset='icons/logo.png')))
+        self.assert_published(self.publish())
+        icon = self.attachments / 'introduction/icons/logo.png'
+        self.assertEqual(icon.read_bytes(), b'png data')
+        self.prepare(self.declare(self.markdown_package))
+        self.assert_published(self.publish())
+        self.assertFalse(icon.exists())
+        self.assertTrue((self.attachments / 'introduction.md').exists())
