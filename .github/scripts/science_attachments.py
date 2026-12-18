@@ -11,8 +11,16 @@ RESOURCE_FEATURE = 'attachment-resources-v1'
 FOLDERS_FEATURE = 'attachment-folders-v1'
 CAPACITY_FEATURE = 'attachment-capacity-v1'
 CONNECTOR_ZIP_FEATURE = 'attachment-connector-zip-v1'
+DIRECTORY_FEATURE = 'attachment-introduction-directory-v1'
+MAX_ASSETS = 256
+ASSET_LIMIT = 8 * 1024 ** 2
+ASSET_TYPES = {
+    'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'gif': 'image/gif',
+    'webp': 'image/webp', 'avif': 'image/avif', 'svg': 'image/svg+xml', 'css': 'text/css',
+    'js': 'text/javascript', 'json': 'application/json', 'txt': 'text/plain', 'woff2': 'font/woff2',
+}
 HTML_FEATURE = 'attachment-introduction-html-v1'
-ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE, CONNECTOR_ZIP_FEATURE, HTML_FEATURE)
+ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE, CONNECTOR_ZIP_FEATURE, HTML_FEATURE, DIRECTORY_FEATURE)
 NOTE_FILENAME = 'introduction.md'
 NOTE_NAMES = ('introduction.md', 'introduction.html')
 MAX_RESOURCE_FILES = 50
@@ -81,18 +89,64 @@ def has_connector_archive(files):
                and row['originalName'].lower().endswith('.zip') for row in files)
 
 
+def validate_introduction(introduction):
+    require(isinstance(introduction, dict) and set(introduction) == {'format', 'entry', 'files'},
+            'Invalid introduction directory')
+    fmt, entry, members = introduction['format'], introduction['entry'], introduction['files']
+    require(fmt in ('md', 'html') and entry == 'introduction.' + fmt
+            and isinstance(members, list) and 1 <= len(members) <= MAX_ASSETS + 1,
+            'Invalid introduction directory entry')
+    total = 0
+    names = []
+    for member in members:
+        require(isinstance(member, dict) and set(member) == {'path', 'size', 'sha256', 'mimeType'}
+                and matches(SHA256, member['sha256']) and text(member['path'], 512),
+                'Invalid introduction member')
+        name, size, mime = member['path'], member['size'], member['mimeType']
+        names.append(attachment_key(name))
+        if name == entry:
+            require(mime == ('text/html' if fmt == 'html' else 'text/markdown')
+                    and integer(size, 1, ASSET_LIMIT if fmt == 'html' else MAX_ATTACHMENT_FILE_BYTES),
+                    'Invalid introduction entry type or size')
+            continue
+        parts = name.split('/')
+        require(2 <= len(parts) <= 9 and unicodedata.is_normalized('NFC', name)
+                and len(name.encode()) <= 512 and parts[0].lower() not in (*NOTE_NAMES, 'attachment')
+                and not re.search(r'%(2f|5c|2e|00)', name, re.I)
+                and all(part and not part.startswith('.') and not part.endswith((' ', '.'))
+                        and not DEVICE.match(part) and not PORTABLE_FORBIDDEN.search(part)
+                        and len(part.encode()) <= 255 for part in parts), 'Invalid introduction asset path')
+        expected = ASSET_TYPES.get(parts[-1].rpartition('.')[2].lower()) if '.' in parts[-1] else None
+        require(expected and mime == expected and (fmt == 'html' or mime.startswith('image/'))
+                and integer(size, 1, ASSET_LIMIT), 'Invalid introduction asset type or size')
+        total += size
+    unique(names, 'introduction path')
+    require(any(item['path'] == entry for item in members) and total <= 64 * 1024 ** 2,
+            'Invalid introduction entry or total size')
+    return fmt
+
+
 def validate_index(index, features):
-    require(isinstance(index, dict) and integer(index.get('schemaVersion'), 1, 1)
+    require(isinstance(index, dict) and integer(index.get('schemaVersion'), 1, 2)
             and integer(index.get('revision'), 1) and text(index.get('projectId'))
             and text(index.get('sessionId')), 'Unsupported attachment index')
-    fmt = index.get('introductionFormat', 'md')
+    directory = index['schemaVersion'] == 2
+    require(directory == (DIRECTORY_FEATURE in features) and 'introductionAssets' not in index,
+            'Invalid introduction directory feature')
+    if directory:
+        require(set(index) <= {'schemaVersion', 'projectId', 'sessionId', 'revision', 'categories',
+                               'files', 'resourceReferences', 'introduction'}, 'Invalid introduction index')
+        fmt = validate_introduction(index.get('introduction'))
+    else:
+        require('introduction' not in index, 'Unexpected introduction directory')
+        fmt = index.get('introductionFormat', 'md')
     require(fmt in ('md', 'html'), 'Invalid attachment introduction format')
     selected = 'introduction.' + fmt
     categories, files, refs = index.get('categories'), index.get('files'), index.get('resourceReferences', [])
     require(isinstance(categories, list) and len(categories) <= 50 and isinstance(files, list)
             and len(files) <= MAX_ATTACHMENT_FILES and isinstance(refs, list)
             and len(refs) <= MAX_RESOURCE_FILES
-            and (files or refs), 'Invalid or empty attachment index')
+            and (files or refs or directory), 'Invalid or empty attachment index')
     parent_ids, sibling_names = {}, []
     for category in categories:
         require(isinstance(category, dict) and matches(CATEGORY, category.get('id')),
@@ -129,6 +183,7 @@ def validate_index(index, features):
                 and not DEVICE.match(name) and not name.endswith((' ', '.')) and not name.startswith('.')
                 and unicodedata.is_normalized('NFC', name) and len(name.encode()) <= 255
                 and attachment_key(name) != 'attachment.json'
+                and (not directory or attachment_key(name) not in (*NOTE_NAMES, 'introduction'))
                 and (attachment_key(name) not in (NOTE_FILENAME, selected) or name == attachment_key(name)),
                 f'Invalid attachment name: {name!r}')
         category_id = file['categoryId']
@@ -160,13 +215,15 @@ def validate_index(index, features):
     require(bool(resources) == (RESOURCE_FEATURE in features), 'Invalid attachment resource feature')
     require(has_connector_archive(files) == (CONNECTOR_ZIP_FEATURE in features),
             'Invalid attachment Connector archive feature')
-    html = fmt == 'html' and any(row['name'] == selected for row in files)
+    html = fmt == 'html' and (directory or any(row['name'] == selected for row in files))
     require(html == (HTML_FEATURE in features), 'Invalid HTML introduction feature')
     return files
 
 
 def introduction_projection(index, manifest):
     """Describe only published differences. The original archive is always fully verified."""
+    if index['schemaVersion'] == 2:
+        return {}
     selected = 'introduction.' + index.get('introductionFormat', 'md')
     hidden = [row for row in index['files']
               if attachment_key(row['name']) in NOTE_NAMES and row['name'] != selected]
@@ -199,8 +256,11 @@ def is_attachment_key(key):
 
 def upload_headers(key):
     name = key.rsplit('/', 1)[-1]
-    if key.endswith('/' + INDEX):
+    if key.partition('/')[2] == INDEX:
         return {'ContentType': 'application/json'}
+    if key.partition('/')[2].startswith('attachment/introduction/'):
+        return {'ContentType': 'application/octet-stream',
+                'ContentDisposition': "attachment; filename*=UTF-8''" + quote(name, safe='')}
     content_type = mimetypes.guess_type(name)[0] or 'application/octet-stream'
     if name.lower().endswith(('.md', '.markdown')):
         content_type = 'text/markdown'
