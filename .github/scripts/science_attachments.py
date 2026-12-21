@@ -12,8 +12,6 @@ FOLDERS_FEATURE = 'attachment-folders-v1'
 CAPACITY_FEATURE = 'attachment-capacity-v1'
 CONNECTOR_ZIP_FEATURE = 'attachment-connector-zip-v1'
 DIRECTORY_FEATURE = 'attachment-introduction-directory-v1'
-MAX_ASSETS = 256
-ASSET_LIMIT = 8 * 1024 ** 2
 ASSET_TYPES = {
     'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'gif': 'image/gif',
     'webp': 'image/webp', 'avif': 'image/avif', 'svg': 'image/svg+xml', 'css': 'text/css',
@@ -94,9 +92,8 @@ def validate_introduction(introduction):
             'Invalid introduction directory')
     fmt, entry, members = introduction['format'], introduction['entry'], introduction['files']
     require(fmt in ('md', 'html') and entry == 'introduction.' + fmt
-            and isinstance(members, list) and 1 <= len(members) <= MAX_ASSETS + 1,
+            and isinstance(members, list) and 1 <= len(members),
             'Invalid introduction directory entry')
-    total = 0
     names = []
     for member in members:
         require(isinstance(member, dict) and set(member) == {'path', 'size', 'sha256', 'mimeType'}
@@ -106,23 +103,21 @@ def validate_introduction(introduction):
         names.append(attachment_key(name))
         if name == entry:
             require(mime == ('text/html' if fmt == 'html' else 'text/markdown')
-                    and integer(size, 1, ASSET_LIMIT if fmt == 'html' else MAX_ATTACHMENT_FILE_BYTES),
+                    and integer(size, 1, MAX_ATTACHMENT_FILE_BYTES),
                     'Invalid introduction entry type or size')
             continue
         parts = name.split('/')
-        require(2 <= len(parts) <= 9 and unicodedata.is_normalized('NFC', name)
+        require(len(parts) >= 2 and unicodedata.is_normalized('NFC', name)
                 and len(name.encode()) <= 512 and parts[0].lower() not in (*NOTE_NAMES, 'attachment')
                 and not re.search(r'%(2f|5c|2e|00)', name, re.I)
                 and all(part and not part.startswith('.') and not part.endswith((' ', '.'))
                         and not DEVICE.match(part) and not PORTABLE_FORBIDDEN.search(part)
-                        and len(part.encode()) <= 255 for part in parts), 'Invalid introduction asset path')
+                    and len(part.encode()) <= 255 for part in parts), 'Invalid introduction asset path')
         expected = ASSET_TYPES.get(parts[-1].rpartition('.')[2].lower()) if '.' in parts[-1] else None
         require(expected and mime == expected and (fmt == 'html' or mime.startswith('image/'))
-                and integer(size, 1, ASSET_LIMIT), 'Invalid introduction asset type or size')
-        total += size
+                and integer(size, 1, MAX_ATTACHMENT_FILE_BYTES), 'Invalid introduction asset type or size')
     unique(names, 'introduction path')
-    require(any(item['path'] == entry for item in members) and total <= 64 * 1024 ** 2,
-            'Invalid introduction entry or total size')
+    require(any(item['path'] == entry for item in members), 'Invalid introduction entry')
     return fmt
 
 

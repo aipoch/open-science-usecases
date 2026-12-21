@@ -20,13 +20,13 @@ from urllib.request import urlopen
 from manifest_diff import git
 from publish import extracted_prefix, file_integrity
 from check_structure import read_json
-from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES, MAX_ASSETS,
+from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES,
                                  MAX_ATTACHMENT_FILE_BYTES, attachment_key, introduction_projection, matches,
                                  upload_headers, validate_index)
 
 MAX_PACKAGE_BYTES = 256 * 1024 ** 3
 MAX_INVENTORY = 10000
-MAX_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5 + MAX_ASSETS * 9 + 2  # Index and archive metadata.
+MAX_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 7  # Index and archive metadata.
 SOURCE_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}')
 
 

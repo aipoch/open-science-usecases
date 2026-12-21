@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from test_introduction_format import FIXTURE, HTML_FEATURE, INDEX, unpack
+from science_attachments import validate_introduction
 
 DIRECTORY = 'attachment-introduction-directory-v1'
 
@@ -44,6 +45,22 @@ def directory_package(fmt='html', asset='icons/图标.png', *, damage=False, dec
 
 
 class IntroductionDirectoryTests(unittest.TestCase):
+    def test_directory_assets_have_no_introduction_specific_count_or_depth_limit(self):
+        entry = dict(path='introduction.html', size=7, sha256='a' * 64, mimeType='text/html')
+        assets = [
+            dict(path=f'assets/{index}/image.png', size=1, sha256='b' * 64, mimeType='image/png')
+            for index in range(300)
+        ]
+        deep = dict(
+            path='assets/' + '/'.join(f'level{index}' for index in range(10)) + '/font.woff2',
+            size=1,
+            sha256='c' * 64,
+            mimeType='font/woff2'
+        )
+        self.assertEqual(validate_introduction({
+            'format': 'html', 'entry': 'introduction.html', 'files': [entry, *assets, deep]
+        }), 'html')
+
     def test_directory_only_round_trip(self):
         for fmt in ('md', 'html'):
             with self.subTest(fmt=fmt), TemporaryDirectory() as tmp:
