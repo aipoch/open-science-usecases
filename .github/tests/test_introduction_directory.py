@@ -8,32 +8,29 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from test_introduction_format import FIXTURE, HTML_FEATURE, INDEX, unpack
-from science_attachments import validate_introduction
-
-DIRECTORY = 'attachment-introduction-directory-v1'
+from science_attachments import validate_asset
 
 
-def directory_package(fmt='html', asset='icons/图标.png', *, damage=False, declare=True):
+def directory_package(fmt='html', asset='icons/图标 #1.png', *, damage=False, nested=False, extra=None):
     with tarfile.open(FIXTURE) as archive:
         members = {item.name: archive.extractfile(item).read() for item in archive
                    if item.isfile() and not item.name.startswith('attachment/')}
         index = json.loads(archive.extractfile(INDEX).read())
     manifest = json.loads(members['manifest.json'])
     features = ['attachment']
-    if declare:
-        features.append(DIRECTORY)
     if fmt == 'html':
         features.append(HTML_FEATURE)
     manifest['requiredFeatures'] = features
     members['manifest.json'] = json.dumps(manifest).encode()
     entry = 'introduction.' + fmt
-    rows = []
-    for name, data, mime in [(entry, b'Methods', 'text/html' if fmt == 'html' else 'text/markdown'),
-                             (asset, b'png data', 'image/png')]:
-        rows.append(dict(path=name, size=len(data), sha256=hashlib.sha256(data).hexdigest(), mimeType=mime))
-        members['attachment/introduction/' + name] = b'!' * len(data) if damage and asset == name else data
-    index.update(schemaVersion=2, categories=[], files=[], resourceReferences=[],
-                 introduction=dict(format=fmt, entry=entry, files=rows))
+    data = b'Methods'
+    row = dict(index['files'][0], name=entry, originalName=entry, size=len(data),
+               sha256=hashlib.sha256(data).hexdigest(), mimeType='text/html' if fmt == 'html' else 'text/markdown')
+    index.update(introductionFormat=fmt, categories=[], files=[row], resourceReferences=[])
+    members[('attachment/introduction/' if nested else 'attachment/') + entry] = b'!' * len(data) if damage else data
+    members['attachment/introduction/' + asset] = b'png data'
+    if extra:
+        members[extra] = b'extra'
     members[INDEX] = json.dumps(index).encode()
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode='w:gz') as archive:
@@ -46,38 +43,33 @@ def directory_package(fmt='html', asset='icons/图标.png', *, damage=False, dec
 
 class IntroductionDirectoryTests(unittest.TestCase):
     def test_directory_assets_have_no_introduction_specific_count_or_depth_limit(self):
-        entry = dict(path='introduction.html', size=7, sha256='a' * 64, mimeType='text/html')
-        assets = [
-            dict(path=f'assets/{index}/image.png', size=1, sha256='b' * 64, mimeType='image/png')
-            for index in range(300)
-        ]
-        deep = dict(
-            path='assets/' + '/'.join(f'level{index}' for index in range(10)) + '/font.woff2',
-            size=1,
-            sha256='c' * 64,
-            mimeType='font/woff2'
-        )
-        self.assertEqual(validate_introduction({
-            'format': 'html', 'entry': 'introduction.html', 'files': [entry, *assets, deep]
-        }), 'html')
+        for i in range(300):
+            validate_asset(f'assets/{i}/image.png', 1, 'md')
+        validate_asset('assets/' + '/'.join(f'level{i}' for i in range(10)) + '/字体.woff2', 1, 'html')
 
     def test_directory_only_round_trip(self):
         for fmt in ('md', 'html'):
             with self.subTest(fmt=fmt), TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 source = root / 'test.science'
-                source.write_bytes(directory_package(fmt))
+                source.write_bytes(directory_package(fmt, nested=fmt == 'html'))
                 target = root / 'out'
                 target.mkdir()
                 audit = unpack(source, target, verify_only=True)
                 self.assertEqual(unpack(source, target), audit)
-                self.assertEqual((target / 'attachment/introduction/icons/图标.png').read_bytes(), b'png data')
-                self.assertIn(DIRECTORY, json.loads((target / 'manifest.json').read_bytes())['requiredFeatures'])
+                self.assertEqual((target / 'attachment/introduction/icons/图标 #1.png').read_bytes(), b'png data')
+                self.assertEqual((target / ('attachment/introduction.' + fmt)).read_bytes(), b'Methods')
+                index = json.loads((target / INDEX).read_bytes())
+                self.assertEqual(index['schemaVersion'], 1)
+                self.assertEqual([row['name'] for row in index['files']], ['introduction.' + fmt])
 
     def test_rejects_invalid_or_unverified_members(self):
-        for options in [dict(damage=True), dict(declare=False), dict(asset='logo.png'),
+        for options in [dict(damage=True), dict(extra='attachment/other.png'), dict(asset='logo.png'),
                         dict(asset='attachment/logo.png'), dict(asset='.resources/logo.png'),
-                        dict(asset='assets/a.js'), dict(asset='assets/../logo.png')]:
+                        dict(fmt='md', asset='assets/a.js'), dict(extra='attachment/introduction/ICONS/a.png'),
+                        dict(asset='assets/%252e%252e/x.png'), dict(asset='assets/CON.png'),
+                        dict(asset='assets/.hidden/logo.png'), dict(asset='assets/e\u0301.png'),
+                        dict(extra='attachment/introduction/introduction.html'), dict(asset='assets/../logo.png')]:
             with self.subTest(**options), TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 source = root / 'test.science'

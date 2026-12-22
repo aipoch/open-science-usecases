@@ -22,7 +22,7 @@ from publish import extracted_prefix, file_integrity
 from check_structure import read_json
 from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES,
                                  MAX_ATTACHMENT_FILE_BYTES, attachment_key, introduction_projection, matches,
-                                 upload_headers, validate_index)
+                                 upload_headers, validate_asset, validate_index)
 
 MAX_PACKAGE_BYTES = 256 * 1024 ** 3
 MAX_INVENTORY = 10000
@@ -181,18 +181,25 @@ def unpack(package, output, verify_only=False):
         if attachment_members:
             index = package_json(INDEX)
             files = validate_index(index, features)
+            fmt = index.get('introductionFormat', 'md')
+            selected = 'introduction.' + fmt
+            note = next((row for row in files if row['name'] == selected), None)
+            prefix = 'attachment/introduction/'
             directories = {'attachment'}
-            if index['schemaVersion'] == 2:
-                intro = index['introduction']
-                for item in intro['files']:
-                    path = 'attachment/introduction/' + item['path']
-                    if path not in by_name or by_name[path].size != item['size']:
-                        raise ValueError('Missing or incorrectly sized introduction: ' + path)
-                    destinations[path] = [(path, (item['size'], item['sha256']))]
-                    directories.update(str(parent) for parent in PurePosixPath(path).parents)
-                if intro['format'] == 'html':
-                    with archive.extractfile(by_name['attachment/introduction/introduction.html']) as stream:
-                        stream.read().decode('utf-8')
+            for path, member in by_name.items():
+                if not path.startswith(prefix):
+                    continue
+                if note is None:
+                    raise ValueError('Missing indexed introduction entry')
+                relative = path[len(prefix):]
+                if relative == selected:
+                    expected = (note['size'], note['sha256'])
+                else:
+                    validate_asset(relative, member.size, fmt)
+                    # The package digest covers unindexed assets. Hash each object while streaming.
+                    expected = None
+                destinations[path] = [(path, expected)]
+                directories.update(str(parent) for parent in PurePosixPath(path).parents)
             if any(m.isdir() and m.name.rstrip('/') not in directories for m in attachment_members):
                 raise ValueError('Unexpected attachment subdirectory')
             projection = introduction_projection(index, manifest)
@@ -207,6 +214,10 @@ def unpack(package, output, verify_only=False):
             destinations[INDEX] = [(INDEX, None)]
             for file in files:
                 path = 'attachment/' + file['name']
+                if file is note and path not in by_name and prefix + selected in destinations:
+                    # Provide the same verified bytes at the legacy URL.
+                    destinations[prefix + selected].append((path, (file['size'], file['sha256'])))
+                    continue
                 if path not in by_name or by_name[path].size != file['size']:
                     raise ValueError('Missing or incorrectly sized attachment: ' + path)
                 destinations[path] = [(path, (file['size'], file['sha256']))]
