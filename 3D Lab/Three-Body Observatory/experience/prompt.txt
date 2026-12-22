@@ -1,0 +1,38 @@
+# Three-Body Problem — Reproducing Newtonian Dynamics in an Interactive Deep-Space Observatory
+
+Keep all supplied originals intact and write new results to a separate run directory.
+
+## Research goal
+
+Recompute and explain the finite, planar Newtonian examples behind Figures 1 and 2 in Ilan Doron-Arad and Elchanan Mossel, *The Three-Body Problem is Computationally Hard*, [arXiv 2612.22767v1](https://arxiv.org/abs/2612.22767v1). Create an original cinematic three-star experience from the resulting coordinates. Make the numerical work visible in Open Science before presenting the 3D scene. Use English for the user interface, captions and short research report. Use English filenames.
+
+## 1. Check the source and inputs
+
+1. Consult the [paper](https://arxiv.org/pdf/2612.22767) and the [TeX source](https://arxiv.org/src/2612.22767). Pin v1 and record retrieval date, content hash and version. Confirm the source version against the manifest if available. Inspect the comments defining the example masses, positions and velocities and the animation coordinates in the TeX. Preserve a record of any discrepancies. If the source cannot be fetched, use the attached package as a documented fallback and label any checks that require the original as pending.
+2. Before reading precomputed trajectories into your solver, instantiate the following initial conditions. Use dimensionless units, G = 1, Newtonian point masses, no force softening, no artificial third spatial coordinate. Index the stars 1 = gold, 2 = red, 3 = violet. Vectors below are in the original solution coordinates at t = 0.
+3. For A and B use masses (0.75, 1, 1.25) and positions (−1, 0.25), (1, −0.25), (0, 0). In A the velocities are (0.96, 0.83), (0.46, 0.43), (−0.67, −0.66). In B swap only the first two vertical velocity components.
+4. For C and D use masses (1, 1, 33/32) and (1, 1, 35/32) respectively. For both use positions (−1, 0), (1, 0), (0, 0) and velocities (0.25, −0.375), (0.25, 0.625), (0.25, 0.125). Preserve exact central symmetry during numerical integration. Check against the equivalent Kepler ellipse.
+5. For Figure 2 use masses (3/20, 1/4, 1) and positions (0.66, 0), (1, 0), (0, 0). Start with the velocities (0, sqrt(2/0.66 − 1/1.96)), (0, −sqrt(2 − 1/2.65)), (0, 0) and subtract the mass-weighted mean velocity from all three. Integrate backward to t = −21.9. Reverse the stored samples for chronological playback up to the alignment at t = 0.
+6. For A–D use the approximate endpoint t = 5.375 inferred from the common drift of body 3 in panels C and D. Document that the time and drawing transform (about 27 degrees and 58.9732 PDF points per model length) were inferred. Check this assumption against the source illustration.
+
+## 2. Recompute, audit and explain
+
+Run a fresh integration with adaptive DOP853 and adequate precision. Independently cross-check A, B and Figure 2 with a second solver such as RK45. For C and D check the central symmetry and analytic ellipse. Log versions, tolerances, energy and total momentum drift, closest sampled distances, interpolation residuals and differences between numerical methods. Assess convergence by rerunning with a tighter tolerance. Record mismatches and investigate them instead of tuning the motion to match a picture.
+
+Use the same center-to-center Euclidean distance d12 everywhere. After the run, compare the final A–D values with the independent reference values 2.36247, 0.32605, 1.26509 and 0.82895. The Figure 2 endpoint is 0.34. Compare A–D with the 157 illustrated frames after a shared rotation and scale and one translation per panel. For the variable-speed Figure 2 illustration, identify any times fitted to the 342 samples as inferred and separately check the known endpoints. Keep raw coordinates distinct from screen projections.
+
+Save an executable notebook, CSV tables, source manifest, comparison plots, d12 versus time plots, and a machine-readable audit. Explain why exchanging the two initial y-velocities in A/B can lead to visibly different final configurations. Match true/false labels only to the examples identified by the authors. These illustrations demonstrate specific trajectories. The paper's general worst-case complexity result needs a separate mathematical proof. Exclude any claim that this project has solved the general three-body problem or formally reverified that theorem.
+
+## 3. Build the deep-space scene
+
+Use the local Blender MCP if connected, otherwise run a local Blender process when available. Create a new file without disturbing the active scene. Build editable UV spheres, three separate sets of curved solar prominences, procedural granulated photospheres, a distant starfield, a dust-rich nebula and a camera path. Export the geometry as GLB and keep the .blend file. If Blender is unavailable, record that fact and reuse the supplied GLB or construct equivalent geometry in Three.js. Do not claim that a Blender run occurred without evidence.
+
+Give the production an original deep-space cinematography style. Show one molten gold sun, one vermilion sun and one blue-violet sun. Use restrained lens streaks, irregular coronal light, fine limb detail and sparse parallax stars. Let the stars and orbit traces fill the view. Do not import frames, people, dialogue or branded art from TV productions.
+
+Drive every sphere center, trace, distance marker, chart and timestamp from the same verified samples, using time-aware cubic Hermite interpolation. Preserve the planar orbits. Use perspective and camera motion to reveal depth. Display radii may shrink during close passes to maintain legibility. Label radii, spin, temperatures suggested by color, and corona effects as visual choices.
+
+Deliver a single offline Three.js HTML file with inline assets, no CDN or runtime fetch, an immediate opening composition, orbit drag, wheel and pinch zoom, star tracking, play, pause, speed, time scrub, endpoint jumps, camera reset, full screen and hide-interface mode. Include A–D switching at the same model time, a separate Figure 2 alignment, a top-down orthographic view, a four-panel comparison, the d12 chart, measurement overlay, inputs and CSV export. Add a 20-second automatic camera tour of A.
+
+## 4. Verify and hand over
+
+Open the exact final HTML in a WebGL2 browser with networking disabled. Check all five endpoints, camera controls, date-independent playback, chart and CSV consistency, top view and narrow screen layout. Save a real screenshot and a clean 1920 × 1080 H.264 MP4 at 24 fps from the rendered scene. State which tests actually ran and what remains untested. Include reproducible build commands and the source archive. If the host can create a native .science project, export it through that feature and test reopening it. Keep the portable HTML and source files available independently.
