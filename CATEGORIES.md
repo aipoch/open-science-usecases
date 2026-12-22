@@ -1,11 +1,12 @@
 # Case categories
 
-`manifest.json` is the authoritative source for catalog fields and resource paths. `categories.json` records 151 classified cases, including the ChatGPT water-energy audit synchronized from Hugging Face snapshot `67ff134e9f6a546ac63fcc95c6180d09654dfb30`. One existing unclassified case remains under `usecases/`.
+`manifest.json` is the authoritative source for catalog fields and resource paths. `categories.json` records 152 classified cases, including the ChatGPT water-energy audit synchronized from Hugging Face snapshot `67ff134e9f6a546ac63fcc95c6180d09654dfb30`. One existing unclassified case remains under `usecases/`.
 
-## 3D Lab (6)
+## 3D Lab (7)
 
 | Case | Introduction |
 |---|---|
+| Three-Body Problem — Reproducing Newtonian Dynamics in an Interactive Deep-Space Observatory | [Read](3D%20Lab/Three-Body%20Observatory/Three-Body%20Observatory.md) |
 | Independent Reproduction of AI-Assisted Black Hole Physics Discoveries | [Read](3D%20Lab/Black%20Hole%20Observatory/Black%20Hole%20Observatory.md) |
 | Invariant Subspace Problem — Independent Proof Verification | [Read](3D%20Lab/Invariant%20Subspace%20Laboratory/Invariant%20Subspace%20Laboratory.md) |
 | PTP1B Allosteric Discovery — AI Research Reproduction & 3D Molecular Laboratory | [Read](3D%20Lab/PTP1B%20Molecular%20Laboratory/PTP1B%20Molecular%20Laboratory.md) |

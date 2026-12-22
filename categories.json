@@ -7,6 +7,11 @@
   ],
   "cases": [
     {
+      "title": "Three-Body Problem — Reproducing Newtonian Dynamics in an Interactive Deep-Space Observatory",
+      "name": "three-body-observatory",
+      "category": "3D Lab"
+    },
+    {
       "title": "Lyra 2.0: Better Pictures, but Do They Still Match?",
       "name": "lyra-2-0-better-pictures-but-do-they-still-match",
       "category": "AI Research"

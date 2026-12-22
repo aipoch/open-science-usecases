@@ -1,5 +1,36 @@
 [
   {
+    "title": "Three-Body Problem — Reproducing Newtonian Dynamics in an Interactive Deep-Space Observatory",
+    "name": "three-body-observatory",
+    "catalog": "3D Lab",
+    "catalog_name": "3-d-lab",
+    "cover": {
+      "file_name": "gallery-cover.png",
+      "path": "3D Lab/Three-Body Observatory/gallery-cover.png",
+      "bytes": 1346461,
+      "sha256": "23891f26e62a0cff5d6cfdaadeb55de5a333574347f5fa05f1d63d334a352a1d",
+      "release_url": ""
+    },
+    "case": {
+      "file_name": "Three-Body-Problem-—-Reproducing-Newtonian-Dynamics-in-an-Interactive-Deep-Space-Observatory.science",
+      "path": "3D Lab/Three-Body Observatory/Three-Body-Problem-—-Reproducing-Newtonian-Dynamics-in-an-Interactive-Deep-Space-Observatory.science",
+      "bytes": 68221960,
+      "sha256": "7eac9f4bfafd288d88bdc3c1deccc67ec4ae727d506518820a0bebe4bc9083d6",
+      "release_url": ""
+    },
+    "introduction": {
+      "file_name": "Three-Body Observatory.md",
+      "path": "3D Lab/Three-Body Observatory/Three-Body Observatory.md",
+      "bytes": 3607,
+      "sha256": "94ddf1fdf97bb5d8d73805b0b3f09a8d03e242c0f6b49c82b3968bd22fb6dbb8",
+      "release_url": ""
+    },
+    "experience": {
+      "path": "3D Lab/Three-Body Observatory/experience",
+      "revision": "8c1d30f4ebdf029397dcdbf1c9faab2026605788"
+    }
+  },
+  {
     "title": "ChatGPT's Water and Energy Use: What Does the Report Measure?",
     "name": "chatgpt-s-water-and-energy-use-what-does-the-report-measure",
     "catalog": "Curiosity Lab",
