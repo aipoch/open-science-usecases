@@ -136,8 +136,6 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
         for item, file_state in zip(step['files'], state['files']):
             by_case.setdefault(item['key'].split('/', 1)[0], []).append((item, file_state))
         packages = {package['name'] for package in step['packages']}
-        before = step['before'] if step['operation'] == 'UPDATE_CATALOG' else [step['before']]
-        previous = {entry['name']: entry['case']['sha256'].lower() for entry in before if entry}
         # Dependent catalog groups retain case-by-case cleanup and one manifest commit.
         for name, files in by_case.items():
             phase = 'files'
@@ -164,12 +162,10 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
             phase = 'clear_introduction'
             prefix = name + '/attachment/'
             retained = {item['key'] for item, _ in attachments}
-            # Readers and a failed catalog commit can still reference the previous generation.
-            tree = prefix + 'introduction/'
-            prior = tree + previous[name] + '/' if name in previous else None
             stale = {key: etag for key, etag in s3.list_etags(prefix).items()
-                     if key not in retained and not (prior and key.startswith(prior))
-                     and (key.removeprefix(prefix).lower() in NOTE_NAMES or key.startswith(tree))}
+                     if key not in retained and key.removeprefix(prefix).lower() in NOTE_NAMES}
+            # A replacement can drop the directory entirely. Never clear sibling attachments.
+            s3.clear_introduction(name)
             phase = 'files'
             if attachments:
                 upload_files(root, attachments, s3, step, state, reporter, workers, stop)
@@ -177,7 +173,7 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
             s3.clear_extracted(name)
             reporter.event(step, 'clear_extracted', 'completed', name=name)
             upload_files(root, ordinary, s3, step, state, reporter, workers, stop)
-            # The prior discovery document remains readable even when the new package drops attachments.
+            # Publish discovery last so readers see the new index before the new declaration.
             upload_files(root, index + discovery, s3, step, state, reporter, 1, stop)
             if stale:
                 phase = 'clear_introduction'

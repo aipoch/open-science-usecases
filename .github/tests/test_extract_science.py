@@ -358,7 +358,7 @@ class ExtractionTests(GitFixture):
         self.assertIn('a-case/extracted/artifacts/project/session/.provenance/version/content',
                       [item['key'] for item in plan['files']])
         calls = [json.loads(line) for line in (s3 / 'calls.jsonl').read_text().splitlines()]
-        self.assertEqual(next(c for c in calls if c[:2] == ['s3', 'rm']), ['s3', 'rm', 's3://bucket/cases/a-case/extracted/',
+        self.assertEqual(next(c for c in calls if c[:2] == ['s3', 'rm'] and c[2].endswith('/extracted/')), ['s3', 'rm', 's3://bucket/cases/a-case/extracted/',
                                    '--recursive', '--only-show-errors', '--exclude', 'manifest.json'])
         self.assertEqual(calls[-1][:3], ['cloudfront', 'wait', 'invalidation-completed'])
         metadata = json.loads((s3 / 'metadata.json').read_text())
@@ -582,7 +582,7 @@ class ExtractionTests(GitFixture):
         calls = [json.loads(line) for line in (s3 / 'calls.jsonl').read_text().splitlines()]
         self.assertEqual([call[:2] for call in calls],
                          [['s3api', 'get-object'], ['s3api', 'get-object'],
-                          ['s3api', 'list-objects-v2'], ['s3', 'rm'], ['s3', 'cp']])
+                          ['s3api', 'list-objects-v2'], ['s3', 'rm'], ['s3', 'rm'], ['s3', 'cp']])
         # A new run plans against the unchanged S3 index and retries replacement.
         result = self.pipeline(env)
         self.assertEqual(result.returncode, 0, result.stderr)

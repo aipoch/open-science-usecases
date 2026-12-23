@@ -310,6 +310,10 @@ class S3:
         subprocess.run(['aws', 'cloudfront', 'wait', 'invalidation-completed',
                         '--distribution-id', distribution, '--id', identifier], check=True)
 
+    def clear_introduction(self, name):
+        subprocess.run(['aws', 's3', 'rm', self.target + '/' + name + '/attachment/introduction/',
+                        '--recursive', '--only-show-errors'], check=True)
+
     def clear_extracted(self, name):
         # Trailing slash prevents deleting similarly named sibling prefixes.
         subprocess.run(['aws', 's3', 'rm', self.target + '/' + extracted_prefix(name),
@@ -375,10 +379,9 @@ def validate_prepared(root, plan, s3, *, names=None, check_local=True):
     for package in packages:
         key = package['name'] + '/' + package['resource']['file_name']
         with tempfile.TemporaryDirectory() as temporary:
-            inventory = unpack(root / originals[key]['path'], Path(temporary), verify_only=True,
-                               package_sha256=package['resource']['sha256'])
+            inventory = unpack(root / originals[key]['path'], Path(temporary), verify_only=True)
         for item in inventory:
-            key = published_key(package['name'], item['path'], package['resource']['sha256'])
+            key = published_key(package['name'], item['path'])
             expanded[key] = (item['bytes'], item['sha256'])
             if is_attachment_key(key) and generated.get(key, {}).get('content_type') != upload_headers(key)['ContentType']:
                 raise ValueError('Attachment content type differs from verified package: ' + key)

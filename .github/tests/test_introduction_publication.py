@@ -219,37 +219,38 @@ class IntroductionPublicationTests(GitFixture):
         self.assertFalse(stale.exists())
         self.assertTrue(ordinary.exists())
 
-    def test_directory_is_published_and_old_assets_retired_on_replacement(self):
-        from test_introduction_directory import directory_package
+    def test_directory_is_replaced_before_upload_and_removed_on_flat_export(self):
+        from test_introduction_directory import DIRECTORY_FEATURE, directory_package
         self.prepare(self.declare(directory_package(asset='icons/logo.png')))
         self.assert_published(self.publish())
-        icon = self.attachments / 'introduction' / self.entry['case']['sha256'] / 'icons/logo.png'
-        self.assertEqual(icon.read_bytes(), b'png data')
+        tree = self.attachments / 'introduction'
+        self.assertEqual((tree / 'icons/logo.png').read_bytes(), b'png data')
+        manifest = json.loads((self.target / 'a-case/extracted/manifest.json').read_text())
+        self.assertIn(DIRECTORY_FEATURE, manifest['requiredFeatures'])
+        self.assertNotIn('introductionDirectory', manifest)
+        sibling = self.attachments / 'report.csv'
+        sibling.write_bytes(b'keep')
         self.prepare(self.declare(directory_package(asset='icons/new.png')))
         self.assert_published(self.publish())
-        self.assertTrue(icon.exists())
+        self.assertFalse((tree / 'icons/logo.png').exists())
+        self.assertTrue((tree / 'icons/new.png').is_file())
         self.prepare(self.declare(self.markdown_package))
         self.assert_published(self.publish())
-        self.assertFalse(icon.exists())
+        self.assertFalse(tree.exists())
         self.assertTrue((self.attachments / 'introduction.md').exists())
+        self.assertEqual(sibling.read_bytes(), b'keep')
 
-    def test_interrupted_replacement_preserves_discovered_script(self):
+    def test_interrupted_replacement_can_be_republished(self):
         from test_introduction_directory import directory_package
         def prepare_script(content):
             self.prepare(self.declare(directory_package(assets={'scripts/app.js': content})))
+        script = self.attachments / 'introduction/scripts/app.js'
         prepare_script(b'A')
         self.assert_published(self.publish())
-        discovery = self.target / 'a-case/extracted/manifest.json'
-        generation = json.loads(discovery.read_text())['introductionDirectory']['packageSha256']
-        script = self.attachments / 'introduction' / generation / 'scripts/app.js'
-        self.assertEqual(script.read_bytes(), b'A')
         prepare_script(b'B')
         self.assertNotEqual(self.publish(FAKE_S3_FAIL='rm').returncode, 0)
-        self.assertEqual(json.loads(discovery.read_text())['introductionDirectory']['packageSha256'], generation)
         self.assertEqual(script.read_bytes(), b'A')
-        self.assertNotEqual(self.publish(FAKE_S3_FAIL='put-object').returncode, 0)
-        self.assertEqual(script.read_bytes(), b'A')
+        self.assertNotEqual(self.publish(FAKE_S3_FAIL='cp').returncode, 0)
+        self.assertFalse(script.exists())
         self.assert_published(self.publish())
-        self.assertEqual(script.read_bytes(), b'A')
-        self.assertEqual((self.attachments / 'introduction' / self.entry['case']['sha256']
-                          / 'scripts/app.js').read_bytes(), b'B')
+        self.assertEqual(script.read_bytes(), b'B')

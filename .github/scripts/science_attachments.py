@@ -17,7 +17,9 @@ ASSET_TYPES = {
     'js': 'text/javascript', 'json': 'application/json', 'txt': 'text/plain', 'woff2': 'font/woff2',
 }
 HTML_FEATURE = 'attachment-introduction-html-v1'
-ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE, CONNECTOR_ZIP_FEATURE, HTML_FEATURE)
+DIRECTORY_FEATURE = 'attachment-introduction-directory-v1'
+ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE, CONNECTOR_ZIP_FEATURE,
+                          HTML_FEATURE, DIRECTORY_FEATURE)
 NOTE_FILENAME = 'introduction.md'
 NOTE_NAMES = ('introduction.md', 'introduction.html')
 MAX_RESOURCE_FILES = 50

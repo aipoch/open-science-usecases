@@ -126,7 +126,7 @@ if args[:2] == ['cloudfront', 'wait']:
 if args[:2] == ['s3', 'rm']:
     assert args[3:] in (['--recursive', '--only-show-errors'],
                         ['--recursive', '--only-show-errors', '--exclude', 'manifest.json']), args
-    assert args[2].endswith('/extracted/'), args
+    assert args[2].endswith(('/extracted/', '/attachment/introduction/')), args
     uri = urlsplit(args[2]); path = root / uri.netloc / uri.path.lstrip('/')
     if path.exists() and '--exclude' in args:
         for child in path.iterdir():

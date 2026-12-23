@@ -24,6 +24,11 @@ class Store:
         self.heads.append(key)
         return copy.deepcopy(self.objects.get(key))
 
+    def clear_introduction(self, name):
+        for key in list(self.objects):
+            if key.startswith(name + '/attachment/introduction/'):
+                del self.objects[key]
+
     def list_etags(self, prefix):
         return {key: '"' + value['Metadata']['sha256'] + '"'
                 for key, value in self.objects.items() if key.startswith(prefix)}

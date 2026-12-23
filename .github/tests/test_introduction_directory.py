@@ -10,14 +10,18 @@ import unittest
 from test_introduction_format import FIXTURE, HTML_FEATURE, INDEX, unpack
 from extract_science import project_verified
 
+DIRECTORY_FEATURE = 'attachment-introduction-directory-v1'
 
-def directory_package(fmt='html', asset='icons/图标 #1.png', *, damage=False, nested=False, extra=None, data=b'Methods', assets=None):
+
+def directory_package(fmt='html', asset='icons/图标 #1.png', *, damage=False, nested=False, extra=None, data=b'Methods', assets=None, declared=True):
     with tarfile.open(FIXTURE) as archive:
         members = {item.name: archive.extractfile(item).read() for item in archive
                    if item.isfile() and not item.name.startswith('attachment/')}
         index = json.loads(archive.extractfile(INDEX).read())
     manifest = json.loads(members['manifest.json'])
     features = ['attachment']
+    if declared:
+        features.append(DIRECTORY_FEATURE)
     if fmt == 'html':
         features.append(HTML_FEATURE)
     manifest['requiredFeatures'] = features
@@ -27,7 +31,8 @@ def directory_package(fmt='html', asset='icons/图标 #1.png', *, damage=False, 
                sha256=hashlib.sha256(data).hexdigest(), mimeType='text/html' if fmt == 'html' else 'text/markdown')
     index.update(introductionFormat=fmt, categories=[], files=[row], resourceReferences=[])
     members[('attachment/introduction/' if nested else 'attachment/') + entry] = b'!' * len(data) if damage else data
-    members['attachment/introduction/' + asset] = b'png data'
+    if asset:
+        members['attachment/introduction/' + asset] = b'png data'
     members.update({'attachment/introduction/' + path: value for path, value in (assets or {}).items()})
     if extra:
         members[extra] = b'extra'
@@ -73,6 +78,19 @@ class IntroductionDirectoryTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         unpack(path, target, verify_only=audit)
                     self.assertFalse(list(target.iterdir()))
+
+    def test_mirror_alone_requires_the_directory_feature(self):
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'test.science'
+            target = Path(tmp) / 'out'
+            target.mkdir()
+            for nested, declared in [(False, True), (True, False)]:
+                source.write_bytes(directory_package(nested=nested, asset=None, declared=declared))
+                for audit in (True, False):
+                    with self.assertRaisesRegex(ValueError, 'directory feature'):
+                        unpack(source, target, verify_only=audit)
+            source.write_bytes(directory_package(nested=True, asset=None))
+            self.assertEqual(unpack(source, target, verify_only=True), unpack(source, target))
 
     def test_directory_only_round_trip(self):
         for fmt in ('md', 'html'):

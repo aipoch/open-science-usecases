@@ -20,7 +20,8 @@ from urllib.request import urlopen
 from manifest_diff import git
 from publish import extracted_prefix, file_integrity
 from check_structure import read_json
-from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES,
+from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, DIRECTORY_FEATURE, INDEX,
+                                 MAX_ATTACHMENT_FILES,
                                  MAX_ATTACHMENT_FILE_BYTES, attachment_key, introduction_projection, matches,
                                  upload_headers, validate_asset, validate_index)
 
@@ -118,7 +119,7 @@ def download(url, target, resource):
         raise ValueError('Downloaded package byte size does not match the manifest')
 
 
-def unpack(package, output, verify_only=False, *, package_sha256=None):
+def unpack(package, output, verify_only=False):
     if output.is_symlink() or not output.is_dir() or any(output.iterdir()):
         raise ValueError('Extraction requires an empty, non-symlink output directory')
     if package.stat().st_size > MAX_PACKAGE_BYTES:
@@ -162,8 +163,6 @@ def unpack(package, output, verify_only=False, *, package_sha256=None):
                 or not isinstance(manifest.get('inventory'), list)
                 or len(manifest['inventory']) > MAX_INVENTORY):
             raise ValueError('Unsupported science package format')
-        if 'introductionDirectory' in manifest:
-            raise ValueError('Introduction discovery metadata is publisher-owned')
         features = manifest.get('requiredFeatures', [])
         # Only capabilities supported by public replay are eligible for publication.
         if not isinstance(features, list) or any(
@@ -210,15 +209,8 @@ def unpack(package, output, verify_only=False, *, package_sha256=None):
             if NESTED_HTML in by_name:
                 with archive.extractfile(by_name[NESTED_HTML]) as html:
                     html.read().decode('utf-8')
-            if note and any(path.startswith(prefix) and path != prefix + selected for path in by_name):
-                # Only the published discovery document carries this binding.
-                projection['manifest.json'] = {
-                    **projection.get('manifest.json', manifest),
-                    'introductionDirectory': {
-                        'packageSha256': (package_sha256 or file_integrity(package)[1]).lower(),
-                        'entrySha256': note['sha256'],
-                    },
-                }
+            if ('attachment/introduction' in directories) != (DIRECTORY_FEATURE in features):
+                raise ValueError('Invalid introduction directory feature')
             source = manifest.get('source')
             if (not isinstance(source, dict) or not matches(SOURCE_ID, source.get('projectId'))
                     or not matches(SOURCE_ID, source.get('sessionId'))):
@@ -379,9 +371,9 @@ def expand_plan(root, plan, output, *, names=None, check_local=True):
             print('Extracting prepared package: ' + package['name'], flush=True)
             extracted = directory / 'extracted'
             extracted.mkdir()
-            verified = unpack(downloaded, extracted, package_sha256=resource['sha256'])
+            verified = unpack(downloaded, extracted)
             for item in sorted(verified, key=lambda item: item['path']):
-                key = published_key(package['name'], item['path'], resource['sha256'])
+                key = published_key(package['name'], item['path'])
                 upload = {**item, 'path': str((extracted / item['path']).resolve()), 'key': key}
                 if item['path'].startswith('attachment/'):
                     upload['content_type'] = upload_headers(key)['ContentType']
@@ -400,10 +392,7 @@ def expand_plan(root, plan, output, *, names=None, check_local=True):
     return result
 
 
-def published_key(name, path, package_sha256):
-    prefix = 'attachment/introduction/'
-    if path.startswith(prefix):
-        return f'{name}/{prefix}{package_sha256.lower()}/{path[len(prefix):]}'
+def published_key(name, path):
     return (name + '/' if path.startswith('attachment/') else extracted_prefix(name)) + path
 
 
