@@ -56,7 +56,7 @@ class IntroductionDirectoryTests(unittest.TestCase):
             target = Path(tmp) / 'out'
             target.mkdir()
             files = unpack(path, target, verify_only=True)
-            self.assertEqual(sum(f['path'].startswith('attachment/introduction/') for f in files), 302)
+            self.assertEqual(sum(f['path'].startswith('attachment/introduction/') for f in files), 303)
 
     def test_discovery_projection_preserves_utf8_and_respects_manifest_limit(self):
         verified = [{'path': 'manifest.json'}]
@@ -103,10 +103,27 @@ class IntroductionDirectoryTests(unittest.TestCase):
                 audit = unpack(source, target, verify_only=True)
                 self.assertEqual(unpack(source, target), audit)
                 self.assertEqual((target / 'attachment/introduction/icons/图标 #1.png').read_bytes(), b'png data')
-                self.assertEqual((target / ('attachment/introduction.' + fmt)).read_bytes(), b'Methods')
+                self.assertFalse((target / ('attachment/introduction.' + fmt)).exists())
+                self.assertEqual((target / ('attachment/introduction/introduction.' + fmt)).read_bytes(), b'Methods')
                 index = json.loads((target / INDEX).read_bytes())
                 self.assertEqual(index['schemaVersion'], 1)
                 self.assertEqual([row['name'] for row in index['files']], ['introduction.' + fmt])
+
+    def test_legacy_copies_are_both_verified_and_only_the_nested_entry_is_published(self):
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'test.science'
+            target = Path(tmp) / 'out'
+            target.mkdir()
+            for root, nested in [(True, b'Methods'), (False, b'corrupt'), (False, b'Methods')]:
+                source.write_bytes(directory_package(damage=root, asset=None, assets={'introduction.html': nested}))
+                if root or nested != b'Methods':
+                    for audit in (True, False):
+                        with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
+                            unpack(source, target, verify_only=audit)
+            audit = unpack(source, target, verify_only=True)
+            self.assertEqual(audit, unpack(source, target))
+            self.assertFalse((target / 'attachment/introduction.html').exists())
+            self.assertEqual((target / 'attachment/introduction/introduction.html').read_bytes(), b'Methods')
 
     def test_rejects_invalid_or_unverified_members(self):
         for options in [dict(damage=True), dict(extra='attachment/other.png'), dict(asset='logo.png'),

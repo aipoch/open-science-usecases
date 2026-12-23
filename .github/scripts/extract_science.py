@@ -206,9 +206,6 @@ def unpack(package, output, verify_only=False):
             if any(m.isdir() and m.name.rstrip('/') not in directories for m in attachment_members):
                 raise ValueError('Unexpected attachment subdirectory')
             projection = introduction_projection(index, manifest)
-            if NESTED_HTML in by_name:
-                with archive.extractfile(by_name[NESTED_HTML]) as html:
-                    html.read().decode('utf-8')
             if ('attachment/introduction' in directories) != (DIRECTORY_FEATURE in features):
                 raise ValueError('Invalid introduction directory feature')
             source = manifest.get('source')
@@ -222,13 +219,26 @@ def unpack(package, output, verify_only=False):
             destinations[INDEX] = [(INDEX, None)]
             for file in files:
                 path = 'attachment/' + file['name']
-                if file is note and path not in by_name and prefix + selected in destinations:
-                    # Provide the same verified bytes at the legacy URL.
-                    destinations[prefix + selected].append((path, (file['size'], file['sha256'])))
-                    continue
+                target = path
+                if file is note and DIRECTORY_FEATURE in features:
+                    nested = prefix + selected
+                    if nested in by_name:
+                        if path not in by_name:
+                            continue
+                        # Verify both legacy copies before dropping the root copy.
+                        projection[path] = None
+                    else:
+                        # Older packages kept the entry beside the asset directory.
+                        target = nested
                 if path not in by_name or by_name[path].size != file['size']:
                     raise ValueError('Missing or incorrectly sized attachment: ' + path)
-                destinations[path] = [(path, (file['size'], file['sha256']))]
+                destinations[path] = [(target, (file['size'], file['sha256']))]
+            if fmt == 'html' and DIRECTORY_FEATURE in features:
+                html = by_name.get(NESTED_HTML) or by_name['attachment/' + selected]
+                if html.size > member_limit(NESTED_HTML):
+                    raise ValueError('HTML introduction exceeds the size limit')
+                with archive.extractfile(html) as stream:
+                    stream.read().decode('utf-8')
         elif any(feature in features for feature in ATTACHMENT_SUBFEATURES):
             raise ValueError('Package attachment features require an attachment index')
         declared = {}

@@ -222,8 +222,13 @@ class IntroductionPublicationTests(GitFixture):
     def test_directory_is_replaced_before_upload_and_removed_on_flat_export(self):
         from test_introduction_directory import DIRECTORY_FEATURE, directory_package
         self.prepare(self.declare(directory_package(asset='icons/logo.png')))
+        self.attachments.mkdir(parents=True, exist_ok=True)
+        stale = self.attachments / 'introduction.html'
+        stale.write_bytes(b'old root copy')
         self.assert_published(self.publish())
         tree = self.attachments / 'introduction'
+        self.assertFalse(stale.exists())
+        self.assertEqual((tree / 'introduction.html').read_bytes(), b'Methods')
         self.assertEqual((tree / 'icons/logo.png').read_bytes(), b'png data')
         manifest = json.loads((self.target / 'a-case/extracted/manifest.json').read_text())
         self.assertIn(DIRECTORY_FEATURE, manifest['requiredFeatures'])
