@@ -136,6 +136,8 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
         for item, file_state in zip(step['files'], state['files']):
             by_case.setdefault(item['key'].split('/', 1)[0], []).append((item, file_state))
         packages = {package['name'] for package in step['packages']}
+        before = step['before'] if step['operation'] == 'UPDATE_CATALOG' else [step['before']]
+        previous = {entry['name']: entry['case']['sha256'].lower() for entry in before if entry}
         # Dependent catalog groups retain case-by-case cleanup and one manifest commit.
         for name, files in by_case.items():
             phase = 'files'
@@ -162,10 +164,12 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
             phase = 'clear_introduction'
             prefix = name + '/attachment/'
             retained = {item['key'] for item, _ in attachments}
-            # Remember the old objects before changing discovery, under the workflow lock.
+            # Readers and a failed catalog commit can still reference the previous generation.
+            tree = prefix + 'introduction/'
+            prior = tree + previous[name] + '/' if name in previous else None
             stale = {key: etag for key, etag in s3.list_etags(prefix).items()
-                     if key not in retained and (key.removeprefix(prefix).lower() in NOTE_NAMES
-                                                 or key.startswith(prefix + 'introduction/'))}
+                     if key not in retained and not (prior and key.startswith(prior))
+                     and (key.removeprefix(prefix).lower() in NOTE_NAMES or key.startswith(tree))}
             phase = 'files'
             if attachments:
                 upload_files(root, attachments, s3, step, state, reporter, workers, stop)

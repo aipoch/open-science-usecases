@@ -26,7 +26,9 @@ from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, IND
 
 MAX_PACKAGE_BYTES = 256 * 1024 ** 3
 MAX_INVENTORY = 10000
-MAX_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 7  # Index and archive metadata.
+MAX_BASE_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5
+MAX_MEMBERS = MAX_BASE_MEMBERS + 2  # Directory and mirrored entry.
+NESTED_HTML = 'attachment/introduction/introduction.html'
 SOURCE_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}')
 
 
@@ -43,7 +45,7 @@ class ScienceTarInfo(tarfile.TarInfo):
 
 
 def member_limit(name):
-    if name == 'manifest.json':
+    if name in ('manifest.json', NESTED_HTML):
         return 8 * 1024 ** 2
     if name == INDEX or (not name.startswith('attachment/') and name.endswith('.json')):
         return 256 * 1024 ** 2
@@ -116,7 +118,7 @@ def download(url, target, resource):
         raise ValueError('Downloaded package byte size does not match the manifest')
 
 
-def unpack(package, output, verify_only=False):
+def unpack(package, output, verify_only=False, *, package_sha256=None):
     if output.is_symlink() or not output.is_dir() or any(output.iterdir()):
         raise ValueError('Extraction requires an empty, non-symlink output directory')
     if package.stat().st_size > MAX_PACKAGE_BYTES:
@@ -130,7 +132,7 @@ def unpack(package, output, verify_only=False):
             if not member.name.startswith('attachment/introduction/') and not (
                     member.isdir() and member.name == 'attachment/introduction'):
                 base_members += 1
-            if (len(members) >= MAX_MEMBERS or base_members > MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5
+            if (len(members) >= MAX_MEMBERS or base_members > MAX_BASE_MEMBERS
                     or not 0 <= member.size <= member_limit(member.name)
                     or total > MAX_PACKAGE_BYTES or member.offset_data + member.size > MAX_PACKAGE_BYTES):
                 raise ValueError('Package exceeds archive limits')
@@ -160,6 +162,8 @@ def unpack(package, output, verify_only=False):
                 or not isinstance(manifest.get('inventory'), list)
                 or len(manifest['inventory']) > MAX_INVENTORY):
             raise ValueError('Unsupported science package format')
+        if 'introductionDirectory' in manifest:
+            raise ValueError('Introduction discovery metadata is publisher-owned')
         features = manifest.get('requiredFeatures', [])
         # Only capabilities supported by public replay are eligible for publication.
         if not isinstance(features, list) or any(
@@ -203,6 +207,18 @@ def unpack(package, output, verify_only=False):
             if any(m.isdir() and m.name.rstrip('/') not in directories for m in attachment_members):
                 raise ValueError('Unexpected attachment subdirectory')
             projection = introduction_projection(index, manifest)
+            if NESTED_HTML in by_name:
+                with archive.extractfile(by_name[NESTED_HTML]) as html:
+                    html.read().decode('utf-8')
+            if note and any(path.startswith(prefix) and path != prefix + selected for path in by_name):
+                # Only the published discovery document carries this binding.
+                projection['manifest.json'] = {
+                    **projection.get('manifest.json', manifest),
+                    'introductionDirectory': {
+                        'packageSha256': (package_sha256 or file_integrity(package)[1]).lower(),
+                        'entrySha256': note['sha256'],
+                    },
+                }
             source = manifest.get('source')
             if (not isinstance(source, dict) or not matches(SOURCE_ID, source.get('projectId'))
                     or not matches(SOURCE_ID, source.get('sessionId'))):
@@ -321,7 +337,10 @@ def project_verified(verified, projection, staging=None):
                 if staging is not None:
                     (staging / path).unlink()
                 continue
-            data = json.dumps(value, separators=(',', ':')).encode('ascii')
+            data = json.dumps(value, separators=(',', ':'), ensure_ascii=path != 'manifest.json').encode(
+                'utf-8', errors='backslashreplace')
+            if len(data) > member_limit(path):
+                raise ValueError('Projected member exceeds the size limit: ' + path)
             if staging is not None:
                 (staging / path).write_bytes(data)
             item = {'path': path, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
@@ -360,9 +379,9 @@ def expand_plan(root, plan, output, *, names=None, check_local=True):
             print('Extracting prepared package: ' + package['name'], flush=True)
             extracted = directory / 'extracted'
             extracted.mkdir()
-            verified = unpack(downloaded, extracted)
+            verified = unpack(downloaded, extracted, package_sha256=resource['sha256'])
             for item in sorted(verified, key=lambda item: item['path']):
-                key = published_key(package['name'], item['path'])
+                key = published_key(package['name'], item['path'], resource['sha256'])
                 upload = {**item, 'path': str((extracted / item['path']).resolve()), 'key': key}
                 if item['path'].startswith('attachment/'):
                     upload['content_type'] = upload_headers(key)['ContentType']
@@ -381,7 +400,10 @@ def expand_plan(root, plan, output, *, names=None, check_local=True):
     return result
 
 
-def published_key(name, path):
+def published_key(name, path, package_sha256):
+    prefix = 'attachment/introduction/'
+    if path.startswith(prefix):
+        return f'{name}/{prefix}{package_sha256.lower()}/{path[len(prefix):]}'
     return (name + '/' if path.startswith('attachment/') else extracted_prefix(name)) + path
 
 

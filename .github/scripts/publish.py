@@ -375,9 +375,10 @@ def validate_prepared(root, plan, s3, *, names=None, check_local=True):
     for package in packages:
         key = package['name'] + '/' + package['resource']['file_name']
         with tempfile.TemporaryDirectory() as temporary:
-            inventory = unpack(root / originals[key]['path'], Path(temporary), verify_only=True)
+            inventory = unpack(root / originals[key]['path'], Path(temporary), verify_only=True,
+                               package_sha256=package['resource']['sha256'])
         for item in inventory:
-            key = published_key(package['name'], item['path'])
+            key = published_key(package['name'], item['path'], package['resource']['sha256'])
             expanded[key] = (item['bytes'], item['sha256'])
             if is_attachment_key(key) and generated.get(key, {}).get('content_type') != upload_headers(key)['ContentType']:
                 raise ValueError('Attachment content type differs from verified package: ' + key)

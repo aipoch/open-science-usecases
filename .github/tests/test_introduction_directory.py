@@ -8,10 +8,10 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from test_introduction_format import FIXTURE, HTML_FEATURE, INDEX, unpack
-from science_attachments import validate_asset
+from extract_science import project_verified
 
 
-def directory_package(fmt='html', asset='icons/图标 #1.png', *, damage=False, nested=False, extra=None):
+def directory_package(fmt='html', asset='icons/图标 #1.png', *, damage=False, nested=False, extra=None, data=b'Methods', assets=None):
     with tarfile.open(FIXTURE) as archive:
         members = {item.name: archive.extractfile(item).read() for item in archive
                    if item.isfile() and not item.name.startswith('attachment/')}
@@ -23,12 +23,12 @@ def directory_package(fmt='html', asset='icons/图标 #1.png', *, damage=False, 
     manifest['requiredFeatures'] = features
     members['manifest.json'] = json.dumps(manifest).encode()
     entry = 'introduction.' + fmt
-    data = b'Methods'
     row = dict(index['files'][0], name=entry, originalName=entry, size=len(data),
                sha256=hashlib.sha256(data).hexdigest(), mimeType='text/html' if fmt == 'html' else 'text/markdown')
     index.update(introductionFormat=fmt, categories=[], files=[row], resourceReferences=[])
     members[('attachment/introduction/' if nested else 'attachment/') + entry] = b'!' * len(data) if damage else data
     members['attachment/introduction/' + asset] = b'png data'
+    members.update({'attachment/introduction/' + path: value for path, value in (assets or {}).items()})
     if extra:
         members[extra] = b'extra'
     members[INDEX] = json.dumps(index).encode()
@@ -43,9 +43,36 @@ def directory_package(fmt='html', asset='icons/图标 #1.png', *, damage=False, 
 
 class IntroductionDirectoryTests(unittest.TestCase):
     def test_directory_assets_have_no_introduction_specific_count_or_depth_limit(self):
-        for i in range(300):
-            validate_asset(f'assets/{i}/image.png', 1, 'md')
-        validate_asset('assets/' + '/'.join(f'level{i}' for i in range(10)) + '/字体.woff2', 1, 'html')
+        assets = {f'assets/{i}/image.png': b'image' for i in range(300)}
+        assets['assets/' + '/'.join(f'level{i}' for i in range(10)) + '/字体.woff2'] = b'font'
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'test.science'
+            path.write_bytes(directory_package(assets=assets))
+            target = Path(tmp) / 'out'
+            target.mkdir()
+            files = unpack(path, target, verify_only=True)
+            self.assertEqual(sum(f['path'].startswith('attachment/introduction/') for f in files), 302)
+
+    def test_discovery_projection_preserves_utf8_and_respects_manifest_limit(self):
+        verified = [{'path': 'manifest.json'}]
+        manifest = {'title': '文' * 1_400_000}
+        result = project_verified(verified, {'manifest.json': manifest})
+        self.assertLess(result[0]['bytes'], 8 * 1024 ** 2)
+        manifest['title'] *= 2
+        with self.assertRaisesRegex(ValueError, 'size limit'):
+            project_verified(verified, {'manifest.json': manifest})
+
+    def test_rejects_invalid_nested_html_before_projection(self):
+        for data in (bytes([255]), b'a' * (8 * 1024 ** 2 + 1)):
+            with TemporaryDirectory() as tmp:
+                path = Path(tmp) / 'test.science'
+                path.write_bytes(directory_package(nested=True, data=data))
+                target = Path(tmp) / 'out'
+                target.mkdir()
+                for audit in (True, False):
+                    with self.assertRaises(ValueError):
+                        unpack(path, target, verify_only=audit)
+                    self.assertFalse(list(target.iterdir()))
 
     def test_directory_only_round_trip(self):
         for fmt in ('md', 'html'):
