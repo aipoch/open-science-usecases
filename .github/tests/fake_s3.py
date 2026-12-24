@@ -76,7 +76,7 @@ if args[:2] == ['s3api', 'list-objects-v2']:
     prefix = option('--prefix')
     parent = bucket / prefix if prefix.endswith('/') else (bucket / prefix).parent
     emit({'Contents': [{'Key': str(path.relative_to(bucket)), 'ETag': etag(path)}
-                       for path in sorted(parent.iterdir()) if path.is_file()
+                       for path in sorted(parent.rglob('*')) if path.is_file()
                        and str(path.relative_to(bucket)).startswith(prefix)] if parent.is_dir() else []})
     sys.exit(0)
 if args[:2] == ['s3api', 'delete-object']:
@@ -126,7 +126,7 @@ if args[:2] == ['cloudfront', 'wait']:
 if args[:2] == ['s3', 'rm']:
     assert args[3:] in (['--recursive', '--only-show-errors'],
                         ['--recursive', '--only-show-errors', '--exclude', 'manifest.json']), args
-    assert args[2].endswith('/extracted/'), args
+    assert args[2].endswith(('/extracted/', '/attachment/introduction/')), args
     uri = urlsplit(args[2]); path = root / uri.netloc / uri.path.lstrip('/')
     if path.exists() and '--exclude' in args:
         for child in path.iterdir():

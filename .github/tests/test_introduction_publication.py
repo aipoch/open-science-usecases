@@ -218,3 +218,56 @@ class IntroductionPublicationTests(GitFixture):
         self.assert_published(self.publish())
         self.assertFalse(stale.exists())
         self.assertTrue(ordinary.exists())
+
+    def test_directory_is_replaced_before_upload_and_removed_on_flat_export(self):
+        from test_introduction_directory import DIRECTORY_FEATURE, directory_package
+        self.prepare(self.declare(directory_package(asset='icons/logo.png')))
+        self.attachments.mkdir(parents=True, exist_ok=True)
+        stale = self.attachments / 'introduction.html'
+        stale.write_bytes(b'old root copy')
+        self.assert_published(self.publish())
+        calls = self.calls()
+        for filename in ('introduction.html', 'icons/logo.png'):
+            key = 'cases/a-case/attachment/introduction/' + filename
+            operations = [call[1] for call in calls
+                          if (call[:2] == ['s3api', 'head-object'] and call[5] == key)
+                          or (call[:2] == ['s3', 'cp'] and call[3] == 's3://bucket/' + key)]
+            self.assertEqual(operations, ['cp', 'head-object'])
+        tree = self.attachments / 'introduction'
+        self.assertFalse(stale.exists())
+        self.assertEqual((tree / 'introduction.html').read_bytes(), b'Methods')
+        self.assertEqual((tree / 'icons/logo.png').read_bytes(), b'png data')
+        manifest = json.loads((self.target / 'a-case/extracted/manifest.json').read_text())
+        self.assertIn(DIRECTORY_FEATURE, manifest['requiredFeatures'])
+        self.assertNotIn('introductionDirectory', manifest)
+        sibling = self.attachments / 'report.csv'
+        sibling.write_bytes(b'keep')
+        self.prepare(self.declare(directory_package(asset='icons/new.png')))
+        self.assert_published(self.publish())
+        self.assertFalse((tree / 'icons/logo.png').exists())
+        self.assertTrue((tree / 'icons/new.png').is_file())
+        self.prepare(self.declare(self.markdown_package))
+        self.assert_published(self.publish())
+        self.assertFalse(tree.exists())
+        self.assertTrue((self.attachments / 'introduction.md').exists())
+        self.assertEqual(sibling.read_bytes(), b'keep')
+
+    def test_interrupted_replacement_can_be_republished(self):
+        from test_introduction_directory import directory_package
+        def prepare_script(content):
+            self.prepare(self.declare(directory_package(assets={'scripts/app.js': content})))
+        script = self.attachments / 'introduction/scripts/app.js'
+        prepare_script(b'A')
+        self.assert_published(self.publish())
+        prepare_script(b'B')
+        accepted = self.catalog.read_bytes()
+        before = len(self.calls())
+        self.assertNotEqual(self.publish(FAKE_S3_FAIL='rm').returncode, 0)
+        self.assertFalse(any(call[:2] == ['s3', 'cp'] for call in self.calls()[before:]))
+        self.assertEqual(script.read_bytes(), b'A')
+        self.assertNotEqual(self.publish(FAKE_S3_FAIL='cp').returncode, 0)
+        self.assertFalse(script.exists())
+        self.assertEqual(self.catalog.read_bytes(), accepted)
+        self.assert_published(self.publish())
+        self.assertEqual(script.read_bytes(), b'B')
+        self.assertEqual((self.attachments / 'introduction/introduction.html').read_bytes(), b'Methods')

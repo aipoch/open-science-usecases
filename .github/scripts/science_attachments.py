@@ -11,8 +11,15 @@ RESOURCE_FEATURE = 'attachment-resources-v1'
 FOLDERS_FEATURE = 'attachment-folders-v1'
 CAPACITY_FEATURE = 'attachment-capacity-v1'
 CONNECTOR_ZIP_FEATURE = 'attachment-connector-zip-v1'
+ASSET_TYPES = {
+    'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'gif': 'image/gif',
+    'webp': 'image/webp', 'avif': 'image/avif', 'svg': 'image/svg+xml', 'css': 'text/css',
+    'js': 'text/javascript', 'json': 'application/json', 'txt': 'text/plain', 'woff2': 'font/woff2',
+}
 HTML_FEATURE = 'attachment-introduction-html-v1'
-ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE, CONNECTOR_ZIP_FEATURE, HTML_FEATURE)
+DIRECTORY_FEATURE = 'attachment-introduction-directory-v1'
+ATTACHMENT_SUBFEATURES = (RESOURCE_FEATURE, FOLDERS_FEATURE, CAPACITY_FEATURE, CONNECTOR_ZIP_FEATURE,
+                          HTML_FEATURE, DIRECTORY_FEATURE)
 NOTE_FILENAME = 'introduction.md'
 NOTE_NAMES = ('introduction.md', 'introduction.html')
 MAX_RESOURCE_FILES = 50
@@ -79,6 +86,19 @@ def resource_key(value):
 def has_connector_archive(files):
     return any(row.get('resource', {}).get('kind') == 'connector'
                and row['originalName'].lower().endswith('.zip') for row in files)
+
+
+def validate_asset(name, size, fmt):
+    parts = name.split('/')
+    require(len(parts) >= 2 and unicodedata.is_normalized('NFC', name)
+            and len(name.encode()) <= 512 and parts[0].lower() not in (*NOTE_NAMES, 'attachment')
+            and not re.search(r'%[0-9a-f]{2}', name, re.I)
+            and all(part and not part.startswith('.') and not part.endswith((' ', '.'))
+                    and not DEVICE.match(part) and not PORTABLE_FORBIDDEN.search(part)
+                    and len(part.encode()) <= 255 for part in parts), 'Invalid introduction asset path')
+    expected = ASSET_TYPES.get(parts[-1].rpartition('.')[2].lower()) if '.' in parts[-1] else None
+    require(expected and (fmt == 'html' or expected.startswith('image/'))
+            and integer(size, 1, MAX_ATTACHMENT_FILE_BYTES), 'Invalid introduction asset type or size')
 
 
 def validate_index(index, features):
@@ -199,8 +219,11 @@ def is_attachment_key(key):
 
 def upload_headers(key):
     name = key.rsplit('/', 1)[-1]
-    if key.endswith('/' + INDEX):
+    if key.partition('/')[2] == INDEX:
         return {'ContentType': 'application/json'}
+    if key.partition('/')[2].startswith('attachment/introduction/'):
+        return {'ContentType': 'application/octet-stream',
+                'ContentDisposition': "attachment; filename*=UTF-8''" + quote(name, safe='')}
     content_type = mimetypes.guess_type(name)[0] or 'application/octet-stream'
     if name.lower().endswith(('.md', '.markdown')):
         content_type = 'text/markdown'

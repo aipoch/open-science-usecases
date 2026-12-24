@@ -194,7 +194,7 @@ class PublicationBoundaryTests(GitFixture):
                 self.assertEqual((self.target / 'manifest.json').read_text(), self.baseline)
                 calls = self.calls()[start:]
                 self.assertEqual([c[2] for c in calls if c[:2] == ['s3', 'rm']],
-                                 ['s3://bucket/cases/a-case/extracted/'])
+                                 ['s3://bucket/cases/a-case/attachment/introduction/', 's3://bucket/cases/a-case/extracted/'])
                 self.assertFalse(any(c[:2] == ['s3api', 'put-object'] for c in calls))
 
     def test_catalog_group_finishes_case_uploads_and_checks_before_clearing_next(self):
@@ -202,7 +202,8 @@ class PublicationBoundaryTests(GitFixture):
         start = len(self.calls())
         self.apply_run()
         calls = self.calls()[start:]
-        clear_a, clear_b = [i for i, c in enumerate(calls) if c[:2] == ['s3', 'rm']]
+        clear_a, clear_b = [i for i, c in enumerate(calls) if c[:2] == ['s3', 'rm']
+                            and c[2].endswith('/attachment/introduction/')]
         commit = next(i for i, c in enumerate(calls) if c[:2] == ['s3api', 'put-object'])
         for begin, end, name in ((clear_a, clear_b, 'a-case'), (clear_b, commit, 'b-case')):
             uploads = [c[3] for c in calls[begin + 1:end] if c[:2] == ['s3', 'cp']]

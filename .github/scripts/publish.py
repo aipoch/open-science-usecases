@@ -310,6 +310,10 @@ class S3:
         subprocess.run(['aws', 'cloudfront', 'wait', 'invalidation-completed',
                         '--distribution-id', distribution, '--id', identifier], check=True)
 
+    def clear_introduction(self, name):
+        subprocess.run(['aws', 's3', 'rm', self.target + '/' + name + '/attachment/introduction/',
+                        '--recursive', '--only-show-errors'], check=True)
+
     def clear_extracted(self, name):
         # Trailing slash prevents deleting similarly named sibling prefixes.
         subprocess.run(['aws', 's3', 'rm', self.target + '/' + extracted_prefix(name),

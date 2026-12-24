@@ -20,13 +20,16 @@ from urllib.request import urlopen
 from manifest_diff import git
 from publish import extracted_prefix, file_integrity
 from check_structure import read_json
-from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, INDEX, MAX_ATTACHMENT_FILES,
+from science_attachments import (ATTACHMENT_FEATURE, ATTACHMENT_SUBFEATURES, DIRECTORY_FEATURE, INDEX,
+                                 MAX_ATTACHMENT_FILES,
                                  MAX_ATTACHMENT_FILE_BYTES, attachment_key, introduction_projection, matches,
-                                 upload_headers, validate_index)
+                                 upload_headers, validate_asset, validate_index)
 
 MAX_PACKAGE_BYTES = 256 * 1024 ** 3
 MAX_INVENTORY = 10000
-MAX_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5  # Index and archive metadata.
+MAX_BASE_MEMBERS = MAX_INVENTORY + MAX_ATTACHMENT_FILES + 5
+MAX_MEMBERS = MAX_BASE_MEMBERS + 2  # Directory and mirrored entry.
+NESTED_HTML = 'attachment/introduction/introduction.html'
 SOURCE_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}')
 
 
@@ -43,7 +46,7 @@ class ScienceTarInfo(tarfile.TarInfo):
 
 
 def member_limit(name):
-    if name == 'manifest.json':
+    if name in ('manifest.json', NESTED_HTML):
         return 8 * 1024 ** 2
     if name == INDEX or (not name.startswith('attachment/') and name.endswith('.json')):
         return 256 * 1024 ** 2
@@ -124,9 +127,14 @@ def unpack(package, output, verify_only=False):
     with tarfile.open(package, 'r:gz', tarinfo=ScienceTarInfo) as archive:
         members = []
         total = 0
+        base_members = 0
         for member in archive:
             total += member.size
-            if (len(members) >= MAX_MEMBERS or not 0 <= member.size <= member_limit(member.name)
+            if not member.name.startswith('attachment/introduction/') and not (
+                    member.isdir() and member.name == 'attachment/introduction'):
+                base_members += 1
+            if (len(members) >= MAX_MEMBERS or base_members > MAX_BASE_MEMBERS
+                    or not 0 <= member.size <= member_limit(member.name)
                     or total > MAX_PACKAGE_BYTES or member.offset_data + member.size > MAX_PACKAGE_BYTES):
                 raise ValueError('Package exceeds archive limits')
             members.append(member)
@@ -174,11 +182,32 @@ def unpack(package, output, verify_only=False):
         if bool(attachment_members) != (ATTACHMENT_FEATURE in features):
             raise ValueError('Invalid package attachment declaration')
         if attachment_members:
-            if any(m.isdir() and m.name != 'attachment' for m in attachment_members):
-                raise ValueError('Unexpected attachment subdirectory')
             index = package_json(INDEX)
             files = validate_index(index, features)
+            fmt = index.get('introductionFormat', 'md')
+            selected = 'introduction.' + fmt
+            note = next((row for row in files if row['name'] == selected), None)
+            prefix = 'attachment/introduction/'
+            directories = {'attachment'}
+            for path, member in by_name.items():
+                if not path.startswith(prefix):
+                    continue
+                if note is None:
+                    raise ValueError('Missing indexed introduction entry')
+                relative = path[len(prefix):]
+                if relative == selected:
+                    expected = (note['size'], note['sha256'])
+                else:
+                    validate_asset(relative, member.size, fmt)
+                    # The package digest covers unindexed assets. Hash each object while streaming.
+                    expected = None
+                destinations[path] = [(path, expected)]
+                directories.update(str(parent) for parent in PurePosixPath(path).parents)
+            if any(m.isdir() and m.name.rstrip('/') not in directories for m in attachment_members):
+                raise ValueError('Unexpected attachment subdirectory')
             projection = introduction_projection(index, manifest)
+            if ('attachment/introduction' in directories) != (DIRECTORY_FEATURE in features):
+                raise ValueError('Invalid introduction directory feature')
             source = manifest.get('source')
             if (not isinstance(source, dict) or not matches(SOURCE_ID, source.get('projectId'))
                     or not matches(SOURCE_ID, source.get('sessionId'))):
@@ -190,9 +219,26 @@ def unpack(package, output, verify_only=False):
             destinations[INDEX] = [(INDEX, None)]
             for file in files:
                 path = 'attachment/' + file['name']
+                target = path
+                if file is note and DIRECTORY_FEATURE in features:
+                    nested = prefix + selected
+                    if nested in by_name:
+                        if path not in by_name:
+                            continue
+                        # Verify both legacy copies before dropping the root copy.
+                        projection[path] = None
+                    else:
+                        # Older packages kept the entry beside the asset directory.
+                        target = nested
                 if path not in by_name or by_name[path].size != file['size']:
                     raise ValueError('Missing or incorrectly sized attachment: ' + path)
-                destinations[path] = [(path, (file['size'], file['sha256']))]
+                destinations[path] = [(target, (file['size'], file['sha256']))]
+            if fmt == 'html' and DIRECTORY_FEATURE in features:
+                html = by_name.get(NESTED_HTML) or by_name['attachment/' + selected]
+                if html.size > member_limit(NESTED_HTML):
+                    raise ValueError('HTML introduction exceeds the size limit')
+                with archive.extractfile(html) as stream:
+                    stream.read().decode('utf-8')
         elif any(feature in features for feature in ATTACHMENT_SUBFEATURES):
             raise ValueError('Package attachment features require an attachment index')
         declared = {}
@@ -293,7 +339,10 @@ def project_verified(verified, projection, staging=None):
                 if staging is not None:
                     (staging / path).unlink()
                 continue
-            data = json.dumps(value, separators=(',', ':')).encode('ascii')
+            data = json.dumps(value, separators=(',', ':'), ensure_ascii=path != 'manifest.json').encode(
+                'utf-8', errors='backslashreplace')
+            if len(data) > member_limit(path):
+                raise ValueError('Projected member exceeds the size limit: ' + path)
             if staging is not None:
                 (staging / path).write_bytes(data)
             item = {'path': path, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
