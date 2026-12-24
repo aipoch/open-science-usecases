@@ -30,7 +30,7 @@ def next_manifest(baseline, step):
     return text
 
 
-def upload_files(root, files, s3, step, state, reporter, workers, stop):
+def upload_files(root, files, s3, step, state, reporter, workers, stop, *, cleared_prefix=None):
     """Bound the pending window too; drain in-flight requests on failure."""
     iterator = iter(files)
     failed = None
@@ -46,7 +46,9 @@ def upload_files(root, files, s3, step, state, reporter, workers, stop):
         reporter.event(step, 'file', 'uploading', **item)
         try:
             if is_attachment_key(item['key']):
-                head = s3.head(item['key'])
+                # The publication lock spans the successful clear and these writes.
+                cleared = cleared_prefix and item['key'].startswith(cleared_prefix)
+                head = None if cleared else s3.head(item['key'])
                 if matching_head(head, item):
                     reporter.update(file_state, status='completed', action='skip')
                     reporter.event(step, 'file', 'completed', key=item['key'], action='skip')
@@ -168,7 +170,8 @@ def resource_step(root, source_plan, step, state, s3, reporter, workers, stop, p
             s3.clear_introduction(name)
             phase = 'files'
             if attachments:
-                upload_files(root, attachments, s3, step, state, reporter, workers, stop)
+                upload_files(root, attachments, s3, step, state, reporter, workers, stop,
+                             cleared_prefix=prefix + 'introduction/')
             reporter.event(step, 'clear_extracted', 'uploading', name=name)
             s3.clear_extracted(name)
             reporter.event(step, 'clear_extracted', 'completed', name=name)

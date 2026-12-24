@@ -226,6 +226,13 @@ class IntroductionPublicationTests(GitFixture):
         stale = self.attachments / 'introduction.html'
         stale.write_bytes(b'old root copy')
         self.assert_published(self.publish())
+        calls = self.calls()
+        for filename in ('introduction.html', 'icons/logo.png'):
+            key = 'cases/a-case/attachment/introduction/' + filename
+            operations = [call[1] for call in calls
+                          if (call[:2] == ['s3api', 'head-object'] and call[5] == key)
+                          or (call[:2] == ['s3', 'cp'] and call[3] == 's3://bucket/' + key)]
+            self.assertEqual(operations, ['cp', 'head-object'])
         tree = self.attachments / 'introduction'
         self.assertFalse(stale.exists())
         self.assertEqual((tree / 'introduction.html').read_bytes(), b'Methods')
@@ -253,9 +260,14 @@ class IntroductionPublicationTests(GitFixture):
         prepare_script(b'A')
         self.assert_published(self.publish())
         prepare_script(b'B')
+        accepted = self.catalog.read_bytes()
+        before = len(self.calls())
         self.assertNotEqual(self.publish(FAKE_S3_FAIL='rm').returncode, 0)
+        self.assertFalse(any(call[:2] == ['s3', 'cp'] for call in self.calls()[before:]))
         self.assertEqual(script.read_bytes(), b'A')
         self.assertNotEqual(self.publish(FAKE_S3_FAIL='cp').returncode, 0)
         self.assertFalse(script.exists())
+        self.assertEqual(self.catalog.read_bytes(), accepted)
         self.assert_published(self.publish())
         self.assertEqual(script.read_bytes(), b'B')
+        self.assertEqual((self.attachments / 'introduction/introduction.html').read_bytes(), b'Methods')
