@@ -1,5 +1,36 @@
 [
   {
+    "title": "CELESTIMO — Interactive Oncology Survival Analysis",
+    "name": "celestimo",
+    "catalog": "3D Lab",
+    "catalog_name": "3-d-lab",
+    "cover": {
+      "file_name": "gallery-cover.png",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/gallery-cover.png",
+      "bytes": 5396252,
+      "sha256": "ef4cbed9d0868ce7b4aa9abce5562b03876f67b2fdbafb61e64a4e5d870cf868",
+      "release_url": ""
+    },
+    "case": {
+      "file_name": "CELESTIMO-—-Interactive-Oncology-Survival-Analysis.science",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/CELESTIMO-—-Interactive-Oncology-Survival-Analysis.science",
+      "bytes": 47025429,
+      "sha256": "5686bb6ba3c463ff38974ff260712462132541094cf5bf3a1b4bc8ca0f072137",
+      "release_url": ""
+    },
+    "introduction": {
+      "file_name": "CELESTIMO — Interactive Oncology Survival Analysis.md",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/CELESTIMO — Interactive Oncology Survival Analysis.md",
+      "bytes": 1561,
+      "sha256": "1fcb791e7f0e5233bbbf301f43258150e9d880b63d4d71fd764598cac889e6e6",
+      "release_url": ""
+    },
+    "experience": {
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience",
+      "revision": "52e04d6ef9ebbf32bca01eb1a43c72a6ed982937"
+    }
+  },
+  {
     "title": "Three-Body Problem — Reproducing Newtonian Dynamics in an Interactive Deep-Space Observatory",
     "name": "three-body-observatory",
     "catalog": "3D Lab",

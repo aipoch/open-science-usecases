@@ -1,0 +1,27 @@
+# CELESTIMO — Interactive Oncology Survival Analysis
+
+Work as a clinical trial statistician and a scientific visualisation engineer. Create and run a reproducible, publication-quality English research project on CELESTIMO. Ask how closely public evidence can recover independent-review progression-free survival in patients with relapsed or refractory follicular lymphoma. Show each input, computation, assumption and validation finding.
+
+## 1. Verify the evidence
+
+Use the online Lancet article by Morschhauser et al., 15 December 2026, DOI [10.1016/S0140-6736(26)02364-0](https://doi.org/10.1016/S0140-6736(26)02364-0), [PMID 43192597](https://pubmed.ncbi.nlm.nih.gov/43192597/) and [NCT04712097](https://clinicaltrials.gov/study/NCT04712097). Inspect [Figure 2](https://ars.els-cdn.com/content/image/1-s2.0-S0140673626023640-gr2a_lrg.jpg), [Figure 3](https://ars.els-cdn.com/content/image/1-s2.0-S0140673626023640-gr3_lrg.jpg), [appendix 1](https://ars.els-cdn.com/content/image/1-s2.0-S0140673626023640-mmc1.pdf) and the [ASH presentation abstract](https://onlineprogram.hematology.org/paper-details.aspx?pid=695631). Record source dates and hashes. Use the journal article for primary results and safety. Attribute the abstract separately when reporting response rates and cutoff. Clearly mark any inaccessible source.
+
+If the supplied project exists, work in a new copy. Check manifest.json before running the scripts. Keep supplied estimates for comparison only. You can use inputs/measurements.csv and inputs/reported.json offline. Never infer original participant identities or link survival outcomes across panels.
+
+## 2. Reproduce the analysis before designing the visuals
+
+- Compare mosunetuzumab plus lenalidomide against rituximab plus lenalidomide. Use intention-to-treat denominators for efficacy and treated denominators for adverse events.
+- Extract all six Kaplan–Meier curves and their at-risk and cumulative censor counts every three months. Use the plot geometry and these counts to estimate aggregate event tables. Derive interval event counts as the decline in the risk set minus newly censored observations. Keep the interval assumptions explicit. Compare a fitted and a uniform censor schedule. Never optimise against the reported medians, survival landmarks or HRs.
+- Compute KM estimates at 12, 24 and 36 months, medians, exploratory restricted mean survival through 36 months, and treatment-only Cox estimates with confidence intervals. Check against a second implementation. Report the discrepancy for investigator-assessed median PFS. Preserve discrepancies even if large.
+- Contrast the reconstructed HR with the all-patient row in Figure 3. Keep the stratified primary HR, its p value and the published 36-month difference with its confidence interval clearly labelled as sourced. Explain how inference over the entire follow-up differs from inference at one time point. Do not claim to have reproduced the stratified model, true patient timelines or an OS benefit.
+- Redraw selected subgroups from Figure 3 with a logarithmic HR axis. Show the number of participants and limits of subgroup comparisons. Calculate safety risk differences in percentage points with unadjusted Newcombe intervals and report the source counts. Avoid individual treatment advice.
+
+## 3. Build an interactive, offline English report
+
+Use a clean medical journal layout, deep navy headings, teal solid and violet dashed lines, legible English labels, and warm emphasis for adverse events. Produce five coordinated views covering survival curves with aligned risk tables, follow-up and RMST, subgroup forest plots and overall endpoints, response and safety, then a source-to-recalculation audit. Include an accessible time slider and CSV/JSON downloads.
+
+Use Three.js for a rotatable 404-marker cohort view, switchable to a flat count display. One marker equals one count in the selected category at a given landmark. Never imply longitudinal patient tracking. Preserve the charts without WebGL. If available, use local Blender for an original illustrative cell render, clearly labelled. The supplied cover.webp can be reused.
+
+## 4. Deliver and verify
+
+Execute the Python analysis and notebook. Return the data tables, plotted results, validation log, source links, a portable HTML file, a five-page PDF, and a self-contained source archive with a README. Test all endpoints, mark counts, downloads, desktop and mobile layouts, and print output. State which tools actually ran. State remaining limitations. If the host supports native .science export, use its own exporter and confirm that the package reopens. Keep the original project unchanged.

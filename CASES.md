@@ -1,11 +1,12 @@
 # Case index
 
-152 classified cases. One additional existing unclassified case is declared in manifest.json. Introductions describe the archived studies; resource paths, sizes, and SHA-256 values are declared in manifest.json.
+153 classified cases. One additional existing unclassified case is declared in manifest.json. Introductions describe the archived studies; resource paths, sizes, and SHA-256 values are declared in manifest.json.
 
-## 3D Lab (7)
+## 3D Lab (8)
 
 | Case | Creator | Introduction |
 |---|---|---|
+| CELESTIMO — Interactive Oncology Survival Analysis | — | [Read](3D%20Lab/CELESTIMO%20%E2%80%94%20Interactive%20Oncology%20Survival%20Analysis/CELESTIMO%20%E2%80%94%20Interactive%20Oncology%20Survival%20Analysis.md) |
 | Three-Body Problem — Reproducing Newtonian Dynamics in an Interactive Deep-Space Observatory | — | [Read](3D%20Lab/Three-Body%20Observatory/Three-Body%20Observatory.md) |
 | Independent Reproduction of AI-Assisted Black Hole Physics Discoveries | — | [Read](3D%20Lab/Black%20Hole%20Observatory/Black%20Hole%20Observatory.md) |
 | Invariant Subspace Problem — Independent Proof Verification | — | [Read](3D%20Lab/Invariant%20Subspace%20Laboratory/Invariant%20Subspace%20Laboratory.md) |

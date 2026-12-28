@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CELESTIMO · Introduction</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="lab-shell.css">
+<style>
+:root{--mono:Menlo,monospace;--sans:system-ui,sans-serif;--edge:#c8daf33d;color-scheme:dark}
+body{margin:0;background:#040812;color:white;font-family:var(--sans)}
+button,input{cursor:pointer;font:inherit}
+#watch{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #b9cee455;padding:13px 20px;border-radius:30px;background:#152238}
+</style>
+</head>
+<body>
+<button id="watch" data-lab-watch disabled>Loading resources</button>
+<section id="film" role="dialog" aria-label="CELESTIMO introduction" aria-modal="true" hidden>
+  <video playsinline preload="none" data-src="introduction.mp4" data-bytes="72521982" data-sha256="c585773be5cad3cff649baee2d59b77dfe15a6a3feb2f2b5d6f66eda117f24ea" ></video>
+  <button id="skip">Enter scene ↗</button>
+  <div id="subtitles" aria-live="off"></div>
+  <div id="filmControls">
+    <button id="togglePlay">Play</button>
+    <input type="range" min="0" max="41.82" step=".01" value="0" aria-label="Seek introduction" id="seek">
+    <span id="elapsed">0:00 / 0:42</span>
+    <button id="mute">Mute</button><button id="cc" aria-label="Captions" aria-pressed="true">CC</button>
+  </div>
+</section>
+
+<script src="film.js"></script>
+<script>
+const film = createLabFilm(() => {
+  if (parent !== window) {
+    parent.postMessage({type:'open-science:introduction-ended'},location.origin);
+    document.getElementById('watch').hidden = false;
+  } else location.replace('index.html#explore');
+});
+if (new URLSearchParams(location.search).has('preview')) {
+  Object.assign(film.video.dataset,{src:'introduction-preview.mp4',bytes:'10029894',sha256:'e029f8adceb0f975d020b74207b9ffa702075edff3a2106472509f044f86bd6c'});
+}
+const watch = document.getElementById('watch');
+watch.onclick = () => {
+  if (watch.dataset.labWatch !== 'ready') return;
+  watch.hidden = true;
+  film.show();
+};
+const auto = new MutationObserver(() => {
+  if (watch.dataset.labWatch !== 'ready') return;
+  auto.disconnect();
+  watch.click();
+});
+auto.observe(watch,{attributes:true,attributeFilter:['data-lab-watch']});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')film.close()});
+</script>
+<script src="lab-shell.js"></script>
+</body>
+</html>
