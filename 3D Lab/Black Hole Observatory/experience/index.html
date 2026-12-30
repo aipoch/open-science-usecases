@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d12"><title>Black Hole Observatory · Open-Science</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="editions.css"><script defer src="editions.js" data-slug="black-hole-observatory" data-filename="Black-Hole-Observatory.science" data-enter="#bh-enter"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d12"><title>Black Hole Observatory · Open-Science</title>
 <style>:root{color-scheme:dark;--ink:#f1f3f2;--muted:#a5b1b8;--cyan:#92d6d9;--gold:#ecb980;--line:#b0ced42c;--panel:#0a131aed;--mono:"IBM Plex Mono","SFMono-Regular",Menlo,monospace;--sans:"Helvetica Neue",Arial,sans-serif;--margin:clamp(22px,4.5vw,84px);--dockh:clamp(146px,19vh,195px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#070c11;color:var(--ink);font:14px/1.5 var(--sans);overflow:hidden}#app{position:fixed;inset:0;isolation:isolate;overflow:hidden}
 button,select,input{font:inherit}button{color:inherit;border:1px solid var(--line);background:#101b22aa;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}button:hover{border-color:#9dbaba9c;background:#26363d}button:active{transform:translateY(1px)}button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button:disabled{cursor:default;opacity:.5}
@@ -1117,7 +1117,7 @@ window.requestAnimationFrame(loop);
     <div class="bh-choices"><button id="bh-watch" class="bh-primary" disabled data-lab-watch>Loading resources</button><button id="bh-enter" class="bh-ghost">Enter observatory ↗</button></div></div>
   </div>
   <div id="bh-player" hidden>
-    <video id="bh-film" playsinline preload="metadata" data-src="introduction.mp4" data-bytes="21883005" data-sha256="3c71e19ab263caf17de20b35f199a83bfa86052d911929311368b9ab2af1a5a8" aria-label="Narrated introduction to the Black Hole Observatory"></video>
+    <video id="bh-film" playsinline preload="metadata" data-src="introduction.mp4" data-bytes="19520231" data-sha256="c81d00541963c5fefdb39296c9ab0e46b88367e16654272f05ecca7238bdb342" aria-label="Narrated introduction to the Black Hole Observatory"></video>
     <div class="bh-playbar"><button id="bh-play" aria-label="Pause film">Pause</button><output id="bh-time">0:00</output><input id="bh-seek" type="range" aria-label="Seek introduction" min="0" max="29" value="0" step=".05"><button id="bh-sound" aria-label="Mute narration">Mute</button><button id="bh-skip">Enter observatory ↗</button></div>
     <div id="bh-film-status" role="status"></div>
   </div>

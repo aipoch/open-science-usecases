@@ -2,8 +2,8 @@
   "entry": {
     "file_name": "index.html",
     "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/index.html",
-    "bytes": 7639404,
-    "sha256": "6682f35791005980fd0b2d6ce466155746133358e86f52317cfe7bf8f44aecd4",
+    "bytes": 7625735,
+    "sha256": "0005b554f0f6fc15d7013ecd53521b4a829bd5ff9ec0117f1d229f8d27bb5591",
     "release_url": ""
   },
   "prompt": {
@@ -15,17 +15,24 @@
   },
   "assets": [
     {
-      "file_name": "device.css",
-      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/device.css",
-      "bytes": 19227,
-      "sha256": "e34760cb895f38ca28f37128cfa4ed8e336ea04bb8ba60edc24fddc578a15d39",
+      "file_name": "comparing-endpoints.mp4",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/comparing-endpoints.mp4",
+      "bytes": 1866429,
+      "sha256": "10bbf05bd892351c47f392e6a20e04b5ca0290cf22cb6ca2691ddfb4ff77efdc",
       "release_url": ""
     },
     {
-      "file_name": "device.js",
-      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/device.js",
-      "bytes": 7234,
-      "sha256": "5f63475f2f1da7fa859c4c09677dcd5a6552c781acd6c3db595c500b843856b8",
+      "file_name": "editions.css",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/editions.css",
+      "bytes": 572,
+      "sha256": "4a4e0a91b70aa6fa1651af4204db2446f50b068c9559785574c39f88a9fc844f",
+      "release_url": ""
+    },
+    {
+      "file_name": "editions.js",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/editions.js",
+      "bytes": 6064,
+      "sha256": "acff6ef33435c61238fe8e8ff618d9f62dd231e3d0f682bb039db3f77562bed6",
       "release_url": ""
     },
     {
@@ -43,31 +50,31 @@
       "release_url": ""
     },
     {
-      "file_name": "introduction-preview.mp4",
-      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/introduction-preview.mp4",
-      "bytes": 10029894,
-      "sha256": "e029f8adceb0f975d020b74207b9ffa702075edff3a2106472509f044f86bd6c",
+      "file_name": "home.html",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/home.html",
+      "bytes": 4283499,
+      "sha256": "ca52faafcc32247e94d7934cb809316537d427434f2ccfc89624028e0d38da81",
       "release_url": ""
     },
     {
       "file_name": "introduction.html",
       "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/introduction.html",
-      "bytes": 2454,
-      "sha256": "fe6e8bb12ebf97e3265991cab45da13ad76829235b3549f62acc6932fd46960a",
+      "bytes": 4278391,
+      "sha256": "cc3d2c6cc1d4f149162c3519bb69895d2f2a6b0df864b5faa726a81b3311a84d",
       "release_url": ""
     },
     {
       "file_name": "introduction.mp4",
       "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/introduction.mp4",
-      "bytes": 72521982,
-      "sha256": "c585773be5cad3cff649baee2d59b77dfe15a6a3feb2f2b5d6f66eda117f24ea",
+      "bytes": 19508658,
+      "sha256": "c38ef013812996731f156f1a2979b334e6b2e38f44437c3a44a33ba42219c16c",
       "release_url": ""
     },
     {
       "file_name": "ipad.html",
       "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/ipad.html",
-      "bytes": 7926941,
-      "sha256": "2b947066159be52b6ed0af37260ff37b9ac2ff2871cff31c78af42065ae5a34c",
+      "bytes": 7626005,
+      "sha256": "74b8bf5adfa0db36bc98711b819288fd3450b066875b2d06840ce5f77d354301",
       "release_url": ""
     },
     {
@@ -80,8 +87,8 @@
     {
       "file_name": "lab-shell.js",
       "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/lab-shell.js",
-      "bytes": 7614,
-      "sha256": "1bacb7157937ff70df1388e9ef719552e5508c5625a87c470ce60c66b5d65f0b",
+      "bytes": 7648,
+      "sha256": "673b5eed4ca00e4486e48c560243a01a6762d40872ead494fcb63ad18a9fd642",
       "release_url": ""
     },
     {
@@ -99,6 +106,13 @@
       "release_url": ""
     },
     {
+      "file_name": "reading-the-curves.mp4",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/reading-the-curves.mp4",
+      "bytes": 5995397,
+      "sha256": "7188d84d2e0f214ae8070fb7f2b893ba3548c26b4acf5a5d9503b3943c506a28",
+      "release_url": ""
+    },
+    {
       "file_name": "research.js",
       "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/research.js",
       "bytes": 15100488,
@@ -110,6 +124,20 @@
       "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/studio.css",
       "bytes": 21165,
       "sha256": "093bf68c761ff647748b32ce9c47cf1dc09907f23d9f6205c81d62f8b2ae023b",
+      "release_url": ""
+    },
+    {
+      "file_name": "tablet.js",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/tablet.js",
+      "bytes": 423297,
+      "sha256": "a84721f0bfd57dfaff0edf6985bef135d9c1b803d5872be9a463bd944c53b96b",
+      "release_url": ""
+    },
+    {
+      "file_name": "video.html",
+      "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience/video.html",
+      "bytes": 4277152,
+      "sha256": "e20a7a36b8e47db3a95b8c36c1ab49bafc3a4a5d4bcac2c96e11c27c48510de2",
       "release_url": ""
     }
   ],

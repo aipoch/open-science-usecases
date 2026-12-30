@@ -14,8 +14,8 @@
     "case": {
       "file_name": "CELESTIMO-—-Interactive-Oncology-Survival-Analysis.science",
       "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/CELESTIMO-—-Interactive-Oncology-Survival-Analysis.science",
-      "bytes": 47025429,
-      "sha256": "5686bb6ba3c463ff38974ff260712462132541094cf5bf3a1b4bc8ca0f072137",
+      "bytes": 47025893,
+      "sha256": "222bc308608925dc6c2bf48bf2cb2692caa6b3060edea274393132653eb04678",
       "release_url": ""
     },
     "introduction": {
@@ -27,7 +27,7 @@
     },
     "experience": {
       "path": "3D Lab/CELESTIMO — Interactive Oncology Survival Analysis/experience",
-      "revision": "52e04d6ef9ebbf32bca01eb1a43c72a6ed982937"
+      "revision": "f9367aeddb73b5cbdf953831f6f4b0c3db511c78"
     }
   },
   {
@@ -45,8 +45,8 @@
     "case": {
       "file_name": "Three-Body-Problem-—-Reproducing-Newtonian-Dynamics-in-an-Interactive-Deep-Space-Observatory.science",
       "path": "3D Lab/Three-Body Observatory/Three-Body-Problem-—-Reproducing-Newtonian-Dynamics-in-an-Interactive-Deep-Space-Observatory.science",
-      "bytes": 68221960,
-      "sha256": "7eac9f4bfafd288d88bdc3c1deccc67ec4ae727d506518820a0bebe4bc9083d6",
+      "bytes": 68222437,
+      "sha256": "91bada48b41af1271b5e67a807794336405e6febc3d9032b76711c2d1dd51b15",
       "release_url": ""
     },
     "introduction": {
@@ -58,7 +58,7 @@
     },
     "experience": {
       "path": "3D Lab/Three-Body Observatory/experience",
-      "revision": "8c1d30f4ebdf029397dcdbf1c9faab2026605788"
+      "revision": "3cf5e1532f0fc7db04a4cf6fa16cba950a4b68e0"
     }
   },
   {
@@ -172,8 +172,8 @@
     "case": {
       "file_name": "Invariant-Subspace-Problem-—-Independent-Proof-Verification.science",
       "path": "3D Lab/Invariant Subspace Laboratory/Invariant-Subspace-Problem-—-Independent-Proof-Verification.science",
-      "bytes": 25103706,
-      "sha256": "0458dfbf24bece04412ef52a9bd02ca21e7abb88804450c3793d8cd054118827",
+      "bytes": 25104190,
+      "sha256": "b0a63e364dd1a8d638daeb88bc185ae7e30800853fd7f2119152202a2569882a",
       "release_url": ""
     },
     "introduction": {
@@ -185,7 +185,7 @@
     },
     "experience": {
       "path": "3D Lab/Invariant Subspace Laboratory/experience",
-      "revision": "c79d2d5135aa634e7e84ec2e46b3dd8233faf280"
+      "revision": "ff63a8cbdd32a669c0765e4bdbccfe5e2ee93249"
     }
   },
   {
@@ -331,8 +331,8 @@
     "case": {
       "file_name": "Mendel-Laboratory.science",
       "path": "3D Lab/Mendel Laboratory/Mendel-Laboratory.science",
-      "bytes": 56044184,
-      "sha256": "b9126a3761d185cad3243b5f1700916cadc8be5744e26c0d6951aa6f9df35f5a",
+      "bytes": 56044656,
+      "sha256": "f906b0aa51694be37296824471c5605c76c970f50f087a371ad70e2494669d3b",
       "release_url": ""
     },
     "introduction": {
@@ -344,7 +344,7 @@
     },
     "experience": {
       "path": "3D Lab/Mendel Laboratory/experience",
-      "revision": "810e506006e38d64c52fc2c1a225894e8c9ca05b"
+      "revision": "3ca3e04a12de3e604b19de5af2a2e2f1d3f92856"
     }
   },
   {
@@ -375,7 +375,7 @@
     },
     "experience": {
       "path": "3D Lab/Pelican Bicycle Studio/experience",
-      "revision": "e56a49e6288ce3094fc77c1b13b59d7a3e548e30"
+      "revision": "c5a71099cb3e9a2fc1040e53ac42e4b701a644f9"
     }
   },
   {
@@ -393,8 +393,8 @@
     "case": {
       "file_name": "Black-Hole-Observatory.science",
       "path": "3D Lab/Black Hole Observatory/Black-Hole-Observatory.science",
-      "bytes": 65589134,
-      "sha256": "63aa133840c3f27d8c1682fbd37d39246e285d41dad7ba41f4814e00f8ca3eb9",
+      "bytes": 65589611,
+      "sha256": "b5ddecd8b961499ccd93010c4fb320b16b5eebdc5db354fa85133c10f1a16694",
       "release_url": ""
     },
     "introduction": {
@@ -406,7 +406,7 @@
     },
     "experience": {
       "path": "3D Lab/Black Hole Observatory/experience",
-      "revision": "894e16b1c5cd5e26e0c235ac447c65095579d08d"
+      "revision": "467efa44a7547d7a9f9ddc8ec006698cb68a8e89"
     }
   },
   {
@@ -424,8 +424,8 @@
     "case": {
       "file_name": "PTP1B-Molecular-Laboratory.science",
       "path": "3D Lab/PTP1B Molecular Laboratory/PTP1B-Molecular-Laboratory.science",
-      "bytes": 101217293,
-      "sha256": "a0292a94fb3fe21d9950baf7fda19834cb78b70e7a192dd414fa86dbf69a075f",
+      "bytes": 101217774,
+      "sha256": "32de3fff6f74bc06664779b818125f2e6900fd7882d83dd690612b53b5a07c80",
       "release_url": ""
     },
     "introduction": {
@@ -437,7 +437,7 @@
     },
     "experience": {
       "path": "3D Lab/PTP1B Molecular Laboratory/experience",
-      "revision": "42289b6cecd7251908c3e939ae5b521fff1b7630"
+      "revision": "7a6ac2bf8cc494128a644f1f6e20abd8ebe4fa85"
     }
   },
   {
@@ -455,8 +455,8 @@
     "case": {
       "file_name": "Riemann-Hypothesis-2026-—-Proof-Verification.science",
       "path": "3D Lab/The Riemann Classroom/Riemann-Hypothesis-2026-—-Proof-Verification.science",
-      "bytes": 31486536,
-      "sha256": "d6001159314de303c587e10007bd0fc7ba9b7416a11808430222215c323641df",
+      "bytes": 31487008,
+      "sha256": "5e7e81000c417310bacb9ab7d1724df906e4cba93b164c292eefb81dbcdbdefe",
       "release_url": ""
     },
     "introduction": {
@@ -468,7 +468,7 @@
     },
     "experience": {
       "path": "3D Lab/The Riemann Classroom/experience",
-      "revision": "37a3bc8e76b0554d62e36f1c161dffbe9c20ab14"
+      "revision": "8e457a863bce90f31a078fd4800bb34f9ff97350"
     }
   },
   {

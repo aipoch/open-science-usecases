@@ -79,6 +79,7 @@ const labScene = (() => {
     if (!entered || !ready || !displayed) return
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.getElementById('lab-construction').hidden = true
+      window.dispatchEvent(new Event('lab-interactive'))
       clearTimeout(retryTimer)
     }))
   }
@@ -164,7 +165,6 @@ const labScene = (() => {
   document.addEventListener('DOMContentLoaded', () => {
     const reload = document.querySelector('#lab-construction button')
     if (reload) reload.onclick = () => location.reload()
-    loadIntroduction()
 
     const actions = document.querySelector('[data-lab-import]')?.parentElement
     if (!actions) return

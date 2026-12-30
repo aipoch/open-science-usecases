@@ -2,8 +2,8 @@
   "entry": {
     "file_name": "index.html",
     "path": "3D Lab/Three-Body Observatory/experience/index.html",
-    "bytes": 7699360,
-    "sha256": "edd0df6e686ff5258aed56b6a00ad248511201b2aeb68e3545bbfa184a72566e",
+    "bytes": 7699635,
+    "sha256": "3aff846a2bb03455399c8025b8a151f553490ec46f27fdaf7544494f5b730ab2",
     "release_url": ""
   },
   "prompt": {
@@ -14,6 +14,20 @@
     "release_url": ""
   },
   "assets": [
+    {
+      "file_name": "editions.css",
+      "path": "3D Lab/Three-Body Observatory/experience/editions.css",
+      "bytes": 572,
+      "sha256": "4a4e0a91b70aa6fa1651af4204db2446f50b068c9559785574c39f88a9fc844f",
+      "release_url": ""
+    },
+    {
+      "file_name": "editions.js",
+      "path": "3D Lab/Three-Body Observatory/experience/editions.js",
+      "bytes": 6064,
+      "sha256": "acff6ef33435c61238fe8e8ff618d9f62dd231e3d0f682bb039db3f77562bed6",
+      "release_url": ""
+    },
     {
       "file_name": "film.js",
       "path": "3D Lab/Three-Body Observatory/experience/film.js",
@@ -29,24 +43,31 @@
       "release_url": ""
     },
     {
-      "file_name": "introduction-preview.mp4",
-      "path": "3D Lab/Three-Body Observatory/experience/introduction-preview.mp4",
-      "bytes": 8010294,
-      "sha256": "29c8af63fcb833ba7d7f5606f534d9bd4ebbfa9af019724e790a39f35a4415cd",
+      "file_name": "home.html",
+      "path": "3D Lab/Three-Body Observatory/experience/home.html",
+      "bytes": 1836752,
+      "sha256": "1313c70f562a0ca9199c58afbe1e9c89077e7e28fc8ad4bcb6497289f8a3e371",
       "release_url": ""
     },
     {
       "file_name": "introduction.html",
       "path": "3D Lab/Three-Body Observatory/experience/introduction.html",
-      "bytes": 7900535,
-      "sha256": "7e9e63454ea04b7dbb8306a1f34b01c40ee166355151ca22436e15df51afb7c6",
+      "bytes": 8121329,
+      "sha256": "40cdb695d854b25624789db908e8afb7b64a4920318ceef6df5b39b012b5c1c7",
       "release_url": ""
     },
     {
       "file_name": "introduction.mp4",
       "path": "3D Lab/Three-Body Observatory/experience/introduction.mp4",
-      "bytes": 23741684,
-      "sha256": "491317c4b4f874239b9c3f2deee03863a532fcecd1483ad928030418e9d892f9",
+      "bytes": 29641815,
+      "sha256": "dee51dfd9b3ad3614bba22d7273d0f08788acd16f750efd77c9b644fa1230ed5",
+      "release_url": ""
+    },
+    {
+      "file_name": "ipad.html",
+      "path": "3D Lab/Three-Body Observatory/experience/ipad.html",
+      "bytes": 7699878,
+      "sha256": "eec0e508046378886174fdef04b0a5d2c293816a09123f6dc49c8f3eabd47299",
       "release_url": ""
     },
     {
@@ -59,8 +80,8 @@
     {
       "file_name": "lab-shell.js",
       "path": "3D Lab/Three-Body Observatory/experience/lab-shell.js",
-      "bytes": 8144,
-      "sha256": "44085684c5aa7a85fa56ec05f3850f1b390acaa9f63b5d5464fb7276c1d39b46",
+      "bytes": 8178,
+      "sha256": "8711a866e050dcaeeaff58fedd14f10f367e7e104f63911f5b4a23caf919a870",
       "release_url": ""
     },
     {
@@ -80,8 +101,22 @@
     {
       "file_name": "project-dialog.js",
       "path": "3D Lab/Three-Body Observatory/experience/project-dialog.js",
-      "bytes": 248291,
-      "sha256": "bd300943e6bdbd4c19e04fb9ef1c066616b2b736e5f41460f49ea36bf51e613e",
+      "bytes": 248300,
+      "sha256": "871cce1901ae4623761fac38aa8934b3f44b522c362e8b8b9364cfe078602b54",
+      "release_url": ""
+    },
+    {
+      "file_name": "tablet.js",
+      "path": "3D Lab/Three-Body Observatory/experience/tablet.js",
+      "bytes": 423297,
+      "sha256": "a84721f0bfd57dfaff0edf6985bef135d9c1b803d5872be9a463bd944c53b96b",
+      "release_url": ""
+    },
+    {
+      "file_name": "video.html",
+      "path": "3D Lab/Three-Body Observatory/experience/video.html",
+      "bytes": 8120090,
+      "sha256": "c71853ccbb955112300007c61e9e46dc59ad95d09bff4d04050d6f4313df309f",
       "release_url": ""
     }
   ],
