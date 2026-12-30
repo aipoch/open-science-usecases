@@ -1,3 +1,73 @@
+// Direct HTTP entry only. Keep each verified resource across ordinary reloads.
+// WebKit can lose CacheStorage response bodies when a document is replaced.
+const labMedia = (() => {
+  const table = 'assets';
+  function transact(write, request) {
+    return new Promise((resolve, reject) => {
+      let db, expired = false;
+      const timeout = setTimeout(() => {
+        expired = true;
+        db?.close();
+        reject(new Error('Persistent storage timed out'));
+      }, 6000);
+      const done = (value, failure) => {
+        clearTimeout(timeout);
+        db?.close();
+        if (failure) reject(failure); else resolve(value);
+      };
+      const open = indexedDB.open('celestimo-studio-media', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore(table);
+      open.onerror = () => done(null, open.error);
+      open.onsuccess = () => {
+        db = open.result;
+        if (expired) { db.close(); return; }
+        try {
+          const tx = db.transaction(table, write ? 'readwrite' : 'readonly');
+          const result = request(tx.objectStore(table));
+          tx.oncomplete = () => done(result.result);
+          tx.onabort = () => done(null, tx.error || new Error('Storage unavailable'));
+        } catch (error) { done(null, error); }
+      };
+    });
+  }
+  // Prefer the release Cache Storage format. WebKit's transient cache can
+  // report a successful write but discard the body at the next navigation.
+  async function responseCache(key) {
+    const film = key.includes('/__lab-media/');
+    if (/AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)\//.test(navigator.userAgent)) return null;
+    try {
+      return await caches.open(film ? 'open-science-introductions-v1' : 'open-science-lab-packages-v1');
+    } catch { return null; }
+  }
+  async function get(key, size, hash) {
+    const cache = await responseCache(key);
+    const response = await cache?.match(key).catch(() => null);
+    const data = response
+      ? {buffer: await response.arrayBuffer(), type: response.headers.get('content-type') || ''}
+      : await transact(false, store => store.get(key));
+    if (!data) return;
+    if (data.buffer?.byteLength === size && crypto.subtle) {
+      const digest = await crypto.subtle.digest('SHA-256', data.buffer);
+      const value = Array.from(new Uint8Array(digest), v => v.toString(16).padStart(2, '0')).join('');
+      if (value === hash) return new Blob([data.buffer], { type:data.type });
+    }
+    if (response) await cache.delete(key);
+    else await transact(true, store => store.delete(key));
+  }
+  async function put(key, file) {
+    const cache = await responseCache(key);
+    if (cache) {
+      try {
+        await cache.put(key, new Response(file));
+        return;
+      } catch {}
+    }
+    const record = {type:file.type, buffer:await file.arrayBuffer()};
+    await transact(true, store => store.put(record, key));
+  }
+  return {get,put};
+})();
+
 /* Shared lifecycle for the independently published scene entries. */
 const labScene = (() => {
   let entered = false
@@ -11,6 +81,7 @@ const labScene = (() => {
     if (!entered || !ready || !displayed) return
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.getElementById('lab-construction').hidden = true
+      window.dispatchEvent(new Event('lab-interactive'))
       if (!openGuide) return
       clearTimeout(retryTimer)
       for (const button of document.querySelectorAll('[data-lab-actions] > button')) button.disabled = false
@@ -101,7 +172,6 @@ const labScene = (() => {
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#lab-construction button').onclick = () => location.reload()
-    loadIntroduction()
 
     const actions = document.querySelector('[data-lab-import]').parentElement
     const panel = document.querySelector('[data-lab-inside]')

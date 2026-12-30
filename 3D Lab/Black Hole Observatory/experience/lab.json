@@ -2,8 +2,8 @@
   "entry": {
     "file_name": "index.html",
     "path": "3D Lab/Black Hole Observatory/experience/index.html",
-    "bytes": 10778681,
-    "sha256": "9544d865f6dd7f7425f27677b38339d28ced8999264e86de3869e3327ac20dbf",
+    "bytes": 10778870,
+    "sha256": "54c2bd31fc4f629b4c8e5e9af9ce585651ee798a70ec1fc06db5c927d5e9c404",
     "release_url": ""
   },
   "prompt": {
@@ -15,17 +15,45 @@
   },
   "assets": [
     {
-      "file_name": "project-dialog.css",
-      "path": "3D Lab/Black Hole Observatory/experience/project-dialog.css",
-      "bytes": 2633,
-      "sha256": "8d6661aa2147f5af1b2428cf9461bedd53eb0e283a0e2265573cfc0462bfc68e",
+      "file_name": "editions.css",
+      "path": "3D Lab/Black Hole Observatory/experience/editions.css",
+      "bytes": 572,
+      "sha256": "4a4e0a91b70aa6fa1651af4204db2446f50b068c9559785574c39f88a9fc844f",
       "release_url": ""
     },
     {
-      "file_name": "project-dialog.js",
-      "path": "3D Lab/Black Hole Observatory/experience/project-dialog.js",
-      "bytes": 248310,
-      "sha256": "656ac45e52ad67492cabb8cc98b6e05f4d5f1680b08138a6ba735e1726d034c5",
+      "file_name": "editions.js",
+      "path": "3D Lab/Black Hole Observatory/experience/editions.js",
+      "bytes": 6064,
+      "sha256": "acff6ef33435c61238fe8e8ff618d9f62dd231e3d0f682bb039db3f77562bed6",
+      "release_url": ""
+    },
+    {
+      "file_name": "home.html",
+      "path": "3D Lab/Black Hole Observatory/experience/home.html",
+      "bytes": 2529075,
+      "sha256": "82da0f915b49582af875b2b9dff371a9b711cbdf0ee3bc4b28b330593fc60307",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.html",
+      "path": "3D Lab/Black Hole Observatory/experience/introduction.html",
+      "bytes": 14035487,
+      "sha256": "82738838338901894c07e49b7fa3904362395f5c47173586ded64acfbe3f3d47",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.mp4",
+      "path": "3D Lab/Black Hole Observatory/experience/introduction.mp4",
+      "bytes": 19520231,
+      "sha256": "c81d00541963c5fefdb39296c9ab0e46b88367e16654272f05ecca7238bdb342",
+      "release_url": ""
+    },
+    {
+      "file_name": "ipad.html",
+      "path": "3D Lab/Black Hole Observatory/experience/ipad.html",
+      "bytes": 10779239,
+      "sha256": "61fddd9d85d0caa17cd73581ebf78db17251e27bc24a93a78940e3662eb9d0d2",
       "release_url": ""
     },
     {
@@ -38,29 +66,36 @@
     {
       "file_name": "lab-shell.js",
       "path": "3D Lab/Black Hole Observatory/experience/lab-shell.js",
-      "bytes": 6117,
-      "sha256": "585817bebd06ffa7c35ddc6a57c585fa24f6818e8e5e5670a0c866c4ffb500fd",
+      "bytes": 9071,
+      "sha256": "37e9794157e1af251ddf8bef7574dc9b02e26419b14389204038ae818f283114",
       "release_url": ""
     },
     {
-      "file_name": "introduction.mp4",
-      "path": "3D Lab/Black Hole Observatory/experience/introduction.mp4",
-      "bytes": 21883005,
-      "sha256": "3c71e19ab263caf17de20b35f199a83bfa86052d911929311368b9ab2af1a5a8",
+      "file_name": "project-dialog.css",
+      "path": "3D Lab/Black Hole Observatory/experience/project-dialog.css",
+      "bytes": 2633,
+      "sha256": "8d6661aa2147f5af1b2428cf9461bedd53eb0e283a0e2265573cfc0462bfc68e",
       "release_url": ""
     },
     {
-      "file_name": "introduction.html",
-      "path": "3D Lab/Black Hole Observatory/experience/introduction.html",
-      "bytes": 13108792,
-      "sha256": "08ad76c9b0cf8b40d1a35daa61ccfc4c1f8fa07db972f994fa57f917e195aa27",
+      "file_name": "project-dialog.js",
+      "path": "3D Lab/Black Hole Observatory/experience/project-dialog.js",
+      "bytes": 248319,
+      "sha256": "c7fa56a3165b721d3b0dd5e245bb977fc6a3fbe9aa698b3cdd4434467b16e41c",
       "release_url": ""
     },
     {
-      "file_name": "introduction-preview.mp4",
-      "path": "3D Lab/Black Hole Observatory/experience/introduction-preview.mp4",
-      "bytes": 4135018,
-      "sha256": "c4b449e45409db576c08782eb09d8b13578f4d391631b6bfbfae4dd9500a011c",
+      "file_name": "tablet.js",
+      "path": "3D Lab/Black Hole Observatory/experience/tablet.js",
+      "bytes": 423297,
+      "sha256": "a84721f0bfd57dfaff0edf6985bef135d9c1b803d5872be9a463bd944c53b96b",
+      "release_url": ""
+    },
+    {
+      "file_name": "video.html",
+      "path": "3D Lab/Black Hole Observatory/experience/video.html",
+      "bytes": 14034247,
+      "sha256": "cc0287a6afd5d92d4935a7d4f281a9a95d01ffd7d1ed475b6f508dd6f141c49e",
       "release_url": ""
     }
   ],

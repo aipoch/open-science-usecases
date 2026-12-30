@@ -2,8 +2,8 @@
   "entry": {
     "file_name": "index.html",
     "path": "3D Lab/Invariant Subspace Laboratory/experience/index.html",
-    "bytes": 7177,
-    "sha256": "00eb02649ea33ca964f07f1c79bc337da6a023333a8093fb42c9e2219016bcab",
+    "bytes": 7347,
+    "sha256": "43c3106b0f443f0c5c85adb2d3b5dff614778dd69f2936ddb14100cdd61fcb4e",
     "release_url": ""
   },
   "prompt": {
@@ -19,6 +19,20 @@
       "path": "3D Lab/Invariant Subspace Laboratory/experience/construction.svg",
       "bytes": 1528,
       "sha256": "edf18f56a415b2c49f9e475fe9e770fba47729c6e6cab6c1fd35e35a453ba519",
+      "release_url": ""
+    },
+    {
+      "file_name": "editions.css",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/editions.css",
+      "bytes": 572,
+      "sha256": "4a4e0a91b70aa6fa1651af4204db2446f50b068c9559785574c39f88a9fc844f",
+      "release_url": ""
+    },
+    {
+      "file_name": "editions.js",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/editions.js",
+      "bytes": 6064,
+      "sha256": "acff6ef33435c61238fe8e8ff618d9f62dd231e3d0f682bb039db3f77562bed6",
       "release_url": ""
     },
     {
@@ -43,6 +57,34 @@
       "release_url": ""
     },
     {
+      "file_name": "home.html",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/home.html",
+      "bytes": 382510,
+      "sha256": "6adfb4587861c2bed95f6f339e2365faa4248d883d98718612975743cb683acb",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.html",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/introduction.html",
+      "bytes": 11927276,
+      "sha256": "7a709689ca28b6935d0bbe05084c8967aa9bbd2f7ee7013cd33a39e4d70822c1",
+      "release_url": ""
+    },
+    {
+      "file_name": "introduction.mp4",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/introduction.mp4",
+      "bytes": 10463521,
+      "sha256": "b4547deb2fd8d0bba4814527c2884064781cd39377a587fb3eac1cac97b5e460",
+      "release_url": ""
+    },
+    {
+      "file_name": "ipad.html",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/ipad.html",
+      "bytes": 8734,
+      "sha256": "7e368fe8abde4f40efd65e86d2a68e4b8aed37a5393a38cb1711865cec3ff2c8",
+      "release_url": ""
+    },
+    {
       "file_name": "lab-shell.css",
       "path": "3D Lab/Invariant Subspace Laboratory/experience/lab-shell.css",
       "bytes": 3353,
@@ -52,8 +94,8 @@
     {
       "file_name": "lab-shell.js",
       "path": "3D Lab/Invariant Subspace Laboratory/experience/lab-shell.js",
-      "bytes": 6615,
-      "sha256": "fd36a3139757279272955a0135b1c21d361192fb69a299e254126878ec7135c6",
+      "bytes": 9569,
+      "sha256": "02fb9ea25568af9c5b28b6ccbe3c08a37117ae1230766504057aa9610d1991ba",
       "release_url": ""
     },
     {
@@ -80,8 +122,8 @@
     {
       "file_name": "project-dialog.js",
       "path": "3D Lab/Invariant Subspace Laboratory/experience/project-dialog.js",
-      "bytes": 4872,
-      "sha256": "48c8ed7ee12169d01f0fe0213a652d61315006b13171fecb4021bcd74a5fb8c3",
+      "bytes": 4984,
+      "sha256": "c320f84cb779025f7e3def2ccae31462ad2c63db2db8ba38ad1a4eaa64df4098",
       "release_url": ""
     },
     {
@@ -92,6 +134,13 @@
       "release_url": ""
     },
     {
+      "file_name": "tablet.js",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/tablet.js",
+      "bytes": 423297,
+      "sha256": "a84721f0bfd57dfaff0edf6985bef135d9c1b803d5872be9a463bd944c53b96b",
+      "release_url": ""
+    },
+    {
       "file_name": "trace.png",
       "path": "3D Lab/Invariant Subspace Laboratory/experience/trace.png",
       "bytes": 36730,
@@ -99,24 +148,10 @@
       "release_url": ""
     },
     {
-      "file_name": "introduction.mp4",
-      "path": "3D Lab/Invariant Subspace Laboratory/experience/introduction.mp4",
-      "bytes": 930677,
-      "sha256": "87bb8a9d5d12e1846660d26ac21c9c9e4cf9b790f265fe6586c0f5e512c10a45",
-      "release_url": ""
-    },
-    {
-      "file_name": "introduction.html",
-      "path": "3D Lab/Invariant Subspace Laboratory/experience/introduction.html",
-      "bytes": 11311029,
-      "sha256": "584c8ced3a9ab5398d4dacc779d4b154d7b40aa23b3df7d24d47475fdd54df11",
-      "release_url": ""
-    },
-    {
-      "file_name": "introduction-preview.mp4",
-      "path": "3D Lab/Invariant Subspace Laboratory/experience/introduction-preview.mp4",
-      "bytes": 2155409,
-      "sha256": "35f7d5723e88eb876254921566113e868aa0a19934a6108ac18bb9fc0eab487c",
+      "file_name": "video.html",
+      "path": "3D Lab/Invariant Subspace Laboratory/experience/video.html",
+      "bytes": 11926037,
+      "sha256": "949625c496819b8c3e2f8f080bfc90ef0052ec3d75c6c889b3453a5f2e3b1da9",
       "release_url": ""
     }
   ],
