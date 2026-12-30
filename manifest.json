@@ -362,9 +362,9 @@
     "case": {
       "file_name": "Pelican-Open-Science.science",
       "path": "3D Lab/Pelican Bicycle Studio/Pelican-Open-Science.science",
-      "bytes": 174290757,
-      "sha256": "6806e5719e0f073756d777470958a4152897bdfc95a3703fcb19f0202ac03c6a",
-      "release_url": "https://github.com/aipoch/open-science-usecases/releases/download/guided-labs-2026-11-24/Pelican-Open-Science.science"
+      "bytes": 174291234,
+      "sha256": "dced6d41c635514f9a2479de485003a8a2805c62d1281b7b86c5403a003a2459",
+      "release_url": "https://huggingface.co/datasets/AIPOCH-AI/open-science-usecases/resolve/bacb57c5f19055d65e89e01c15ccffe968214923/3D%20Lab/Pelican%20Bicycle%20Studio/Pelican-Open-Science.science"
     },
     "introduction": {
       "file_name": "Pelican Bicycle Studio.md",
